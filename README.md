@@ -1,0 +1,103 @@
+# ArkCalculateBot
+
+A Discord bot for **ARK: Survival Ascended** breeding: hatch and grow times for your own settings,
+imprint (cuddle) reminders that ping you when the baby needs you, mating cooldowns and plain timers.
+It also works on the Bot Hub web page.
+
+Made for singleplayer and small unofficial servers: there's no server connection. You tell the
+bot your multipliers (or upload your ini files) and start timers with a button when an egg is laid
+or a baby is born.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `!breed rex` | Incubation, baby / adolescent / adult times, cuddle interval, imprint per cuddle, mating cooldown, with start buttons |
+| `!breed rex egg Bob` | Egg laid (or mother pregnant) now: reminders for hatching, every cuddle, juvenile and fully grown |
+| `!breed rex born Bob` | Same, starting from a baby born now |
+| `!cuddled [#]` | You just cuddled: the next cuddle reminder moves to one interval from now. Also a button on each reminder |
+| `!mating rex [start]` | Female mating cooldown; `start` reminds you when it's over |
+| `!timer 2h30m Gen fuel` | A plain reminder (45m, 1d4h, 1:30 also work) |
+| `!timers` / `!cancel 3` | What's running / stop one |
+| `!settings` | Show the multipliers. **Attach Game.ini and GameUserSettings.ini** to import them |
+| `!settings set mature 10` | Set one value (`hatch`, `mature`, `cuddle`, `imprint`, `mating`, `taming`, `babyfood`) |
+| `!settings singleplayer on` | ARK's *Singleplayer Settings* option: applies its extra speed-ups |
+| `!profile friend` | Switch or create a settings profile, e.g. `solo` and `friend` |
+| `!calibrate rex 4h10m [hatch]` | Make the times match the game: give the grow (or hatch) time you saw |
+| `!dinos spino` | Search creature names |
+
+Creature names are forgiving: `rex`, `argy`, `theri`, `woolly rhino` and typos like `raptr` all work.
+
+### Where your ini files are
+
+Singleplayer / non-dedicated sessions:
+`steamapps\common\ARK Survival Ascended\ShooterGame\Saved\Config\Windows\`
+
+Dedicated servers: `ShooterGame\Saved\Config\WindowsServer\`.
+
+The bot reads `EggHatchSpeedMultiplier`, `BabyMatureSpeedMultiplier`, `BabyCuddleIntervalMultiplier`,
+`BabyImprintAmountMultiplier`, `MatingIntervalMultiplier`, `TamingSpeedMultiplier`,
+`BabyFoodConsumptionSpeedMultiplier` and `bUseSingleplayerSettings`, and ignores everything else.
+
+### Reminders
+
+- With `REMINDER_CHANNEL_ID` set, every reminder is posted in that channel and mentions whoever
+  started it. Pick a channel you and your friend both see, so whoever is online does the cuddle.
+- Without it, reminders go where you started them: that channel, or your DMs when started in a DM.
+  Started on the Bot Hub page, they are sent as a DM to `HUB_DISCORD_ID`.
+- The hub can't push messages to the page, so reminders always arrive in Discord.
+
+Reminders are saved in `timers.json`, so they survive a restart. Anything that came due while the bot
+was offline is sent when it starts again, marked as late.
+
+## How the numbers are calculated
+
+Creature data and formulas come from [ARK Smart Breeding](https://github.com/cadon/ARKStatsExtractor)
+(MIT license, see `data/ASB-LICENSE.txt`):
+
+- incubation and gestation = base time / `EggHatchSpeedMultiplier` (ARK has no `GestationSpeedMultiplier`)
+- maturation = base time / `BabyMatureSpeedMultiplier`; baby until 10%, juvenile until 50%
+- cuddle interval = 8h × `BabyCuddleIntervalMultiplier`
+- imprint per cuddle = `CuddleMult / (maturation / (8h × ImprintAmountMult) − 0.25)`, at most 100%
+- *Singleplayer Settings* multiplies hatch ×10, mature ×36.8, cuddle interval ×0.167, mating ×0.125, taming ×2.5
+
+If the game shows different times (a mod, or a game update), use `!calibrate`.
+
+Update the creature data after big ARK updates:
+
+```bash
+python tools/export_dino_data.py
+```
+
+## Setup
+
+1. Create a Discord application and bot, turn on the **Message Content** intent, and invite it with
+   the permissions to read and send messages.
+2. `cp .env.example .env` and fill in `DISCORD_TOKEN` (and the optional settings).
+3. Run it:
+
+   ```bash
+   pip install -r requirements.txt
+   python main.py
+   ```
+
+   Or with Docker, like the other bots: `./deploy.sh --force` (cron: see the top of `deploy.sh`).
+   Settings and timers are saved in `state/`.
+
+### Bot Hub
+
+Add an `ark:<token>` entry to the hub's `BOT_TOKENS`, then set `HUB_URL`, `HUB_TOKEN` and
+`HUB_DISCORD_ID` in this bot's `.env`. On the page you get clickable commands, autocomplete for
+creature names and an attach button for the ini files.
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
+## Planned
+
+- `!tame <dino> <level> [food]`: food amount, taming time and narcotics. `tools/export_dino_data.py`
+  already exports the taming numbers; ASB's `tamingFoodData.json` has the food values.

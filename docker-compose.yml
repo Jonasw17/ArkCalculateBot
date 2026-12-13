@@ -1,0 +1,18 @@
+services:
+  arkbot:
+    build: .
+    container_name: arkbot
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      # Runtime data (settings.json, timers.json). Creature data in data/ ships with the image.
+      - ./state:/state
+    # discord.py shuts down cleanly on SIGINT; on the default SIGTERM it gets
+    # killed after 10 seconds (exit code 137)
+    stop_signal: SIGINT
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

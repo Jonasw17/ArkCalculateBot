@@ -1,0 +1,439 @@
+"""
+commands.py
+-----------
+Every command, shared by Discord (main.py) and the Bot Hub page (hub_bridge.py).
+Commands.handle(query, ctx) takes the text without the "!" and returns a list of Reply.
+"""
+
+import logging
+
+from breeding import BreedingTimes, compute
+from dino_data import DinoData
+from replies import COLOR, PREFIX, WARN_COLOR, Context, Reply, text
+from settings_store import KEYS, SINGLEPLAYER_BOOST, SettingsStore, parse_ini, resolve_key
+from timefmt import fmt_duration, parse_duration, stamp
+from timers import TimerStore, label
+
+log = logging.getLogger("Commands")
+
+P = PREFIX
+EGG_WORDS = {"egg", "laid", "pregnant", "mated", "start"}
+BORN_WORDS = {"born", "baby", "hatched"}
+INI_HINT = ("Singleplayer ini files are in `steamapps\\common\\ARK Survival Ascended\\ShooterGame\\Saved\\"
+            "Config\\Windows\\` (Game.ini and GameUserSettings.ini).")
+
+# (group, name, usage, description): !help and the clickable commands on the hub page
+COMMANDS = [
+    ("Breeding", "breed", "<dino> [egg|born] [nickname]", "Breeding times; egg/born starts the reminders"),
+    ("Breeding", "cuddled", "[#]", "You just cuddled: the next reminders move to match"),
+    ("Breeding", "mating", "<dino> [start]", "Female mating cooldown (start = remind me)"),
+    ("Timers", "timer", "<2h30m> [text]", "A plain reminder"),
+    ("Timers", "timers", "", "Everything that is running"),
+    ("Timers", "cancel", "<#>", "Stop a breeding job or timer"),
+    ("Settings", "settings", "[set <key> <value> | singleplayer on|off | reset]",
+     "Show multipliers; attach Game.ini / GameUserSettings.ini to import them"),
+    ("Settings", "profile", "[name | delete <name>]", "Switch or create a settings profile"),
+    ("Settings", "calibrate", "<dino> <time> [hatch]", "Match the game: the full grow (or hatch) time you saw"),
+    ("Info", "dinos", "<text>", "Search creature names"),
+    ("Info", "help", "", "All commands"),
+]
+
+
+def _num(value: float) -> str:
+    return f"{value:.4g}"
+
+
+def _pct(value: float) -> str:
+    return f"{value * 100:.1f}".rstrip("0").rstrip(".") + "%"
+
+
+def _job_id(arg: str) -> int | None:
+    arg = arg.strip().lstrip("#")
+    return int(arg) if arg.isdigit() else None
+
+
+def _split_stage(args: str, words: set[str]) -> tuple[str, str | None, str]:
+    """'woolly rhino egg Bob' -> ('woolly rhino', 'egg', 'Bob')."""
+    tokens = args.split()
+    for i, token in enumerate(tokens):
+        if i > 0 and token.lower() in words:
+            return " ".join(tokens[:i]), token.lower(), " ".join(tokens[i + 1:])[:32]
+    return args.strip(), None, ""
+
+
+class Commands:
+    def __init__(self, settings: SettingsStore, dinos: DinoData, timers: TimerStore,
+                 reminder_channel_id: int | None = None):
+        self.settings = settings
+        self.dinos = dinos
+        self.timers = timers
+        self.reminder_channel_id = reminder_channel_id   # REMINDER_CHANNEL_ID: every reminder goes here
+
+    # ---------------- routing ----------------
+
+    def handle(self, query: str, ctx: Context) -> list[Reply]:
+        parts = query.strip().split(None, 1)
+        if not parts:
+            return [text(f"Type a command, e.g. `{P}breed rex`. `{P}help` lists them all.")]
+        cmd, args = parts[0].lower(), (parts[1].strip() if len(parts) > 1 else "")
+        handler = {
+            "help": self.cmd_help, "commands": self.cmd_help,
+            "breed": self.cmd_breed, "baby": self.cmd_breed,
+            "cuddled": self.cmd_cuddled, "cuddle": self.cmd_cuddled, "imprinted": self.cmd_cuddled,
+            "mating": self.cmd_mating, "mate": self.cmd_mating,
+            "timer": self.cmd_timer, "timers": self.cmd_timers, "babies": self.cmd_timers,
+            "cancel": self.cmd_cancel, "stop": self.cmd_cancel,
+            "settings": self.cmd_settings, "profile": self.cmd_profile, "profiles": self.cmd_profile,
+            "calibrate": self.cmd_calibrate,
+            "dinos": self.cmd_dinos, "dino": self.cmd_dinos,
+        }.get(cmd)
+        if handler is None:
+            return [text(f"Unknown command `{P}{cmd}`. `{P}help` lists them all.")]
+        return handler(args, ctx)
+
+    def suggest(self, query: str) -> list[str]:
+        """Autocomplete for the hub page: command names, then creature names."""
+        body = query.lstrip().lstrip(P)
+        if " " not in body:
+            return [f"{P}{name} " for _, name, _, _ in COMMANDS if name.startswith(body.lower())][:15]
+        cmd, rest = body.split(" ", 1)
+        if cmd.lower() not in ("breed", "mating", "calibrate") or len(rest.strip()) < 2:
+            return []
+        return [f"{P}{cmd} {name}" for name in self.dinos.search(rest, need="breeding", limit=15)]
+
+    def _notify(self, ctx: Context) -> dict:
+        """Where a new job's reminders go: the reminder channel, else where it was started
+        (a Discord channel, or a DM when started in a DM or on the hub page)."""
+        channel = self.reminder_channel_id or (ctx.channel_id if ctx.source == "discord" else None)
+        return {"channel_id": channel, "user_id": ctx.user_id}
+
+    def _where(self, ctx: Context) -> str:
+        channel = self._notify(ctx)["channel_id"]
+        if not channel:
+            return "your Discord DMs"
+        if ctx.source == "discord" and channel == ctx.channel_id:
+            return "this channel"
+        return f"<#{channel}>" if ctx.source == "discord" else "the Discord reminder channel"
+
+    def _find(self, query: str, command: str, need: str = "breeding") -> tuple[str | None, list[Reply]]:
+        if not query:
+            return None, [text(f"Which creature? e.g. `{P}{command} rex`")]
+        name, suggestions = self.dinos.find(query, need=need)
+        if name:
+            return name, []
+        if not suggestions:
+            return None, [text(f"I don't know a creature called `{query}` that can breed. Try `{P}dinos {query[:4]}`.")]
+        return None, [text("Did you mean one of these?",
+                           *[(s, f"{P}{command} {s}") for s in suggestions[:5]])]
+
+    def _times(self, name: str) -> BreedingTimes:
+        return compute(self.dinos.get(name)["breeding"], self.settings.effective())
+
+    def _profile_line(self) -> str:
+        sp = " · singleplayer settings on" if self.settings.profile.get("singleplayer") else ""
+        cal = " · calibrated" if self.settings.profile.get("calibration") else ""
+        return f"Profile `{self.settings.active}`{sp}{cal}"
+
+    # ---------------- help ----------------
+
+    def cmd_help(self, args: str, ctx: Context) -> list[Reply]:
+        groups: dict[str, list[str]] = {}
+        for group, name, usage, desc in COMMANDS:
+            groups.setdefault(group, []).append(f"`{P}{name}{' ' + usage if usage else ''}`: {desc}")
+        lines = [f"**ArkBot**: ARK: Survival Ascended breeding helper. {self._profile_line()}."]
+        for group, items in groups.items():
+            lines.append(f"\n**{group}**\n" + "\n".join(items))
+        lines.append(f"\nStart with `{P}settings` (attach your ini files) and `{P}breed rex`.")
+        return [text("\n".join(lines))]
+
+    # ---------------- breeding ----------------
+
+    def cmd_breed(self, args: str, ctx: Context) -> list[Reply]:
+        query, stage, nickname = _split_stage(args, EGG_WORDS | BORN_WORDS)
+        name, error = self._find(query, "breed")
+        if not name:
+            return error
+        times = self._times(name)
+        if stage is None:
+            return [self._breed_info(name, times)]
+        job = self.timers.add_breed(ctx.user_id, self._notify(ctx), name, times,
+                                    from_egg=stage in EGG_WORDS, nickname=nickname)
+        return [self._breed_started(job, times, ctx)]
+
+    def _breed_info(self, name: str, t: BreedingTimes) -> Reply:
+        warnings = []
+        if t.cuddles_possible == 0:
+            warnings.append("⚠️ It grows up before the first cuddle, so no imprinting. "
+                            f"Lower the cuddle interval: `{P}settings set cuddle <lower>`.")
+        elif t.max_imprint < 1:
+            warnings.append(f"⚠️ Cuddles come too slowly for 100%: max imprint is **{_pct(t.max_imprint)}**.")
+        incubation = fmt_duration(t.incubation)
+        if t.egg_temp:
+            incubation += f"\nat {_num(t.egg_temp[0])}–{_num(t.egg_temp[1])} °C"
+        fields = [
+            ("🤰 Gestation" if t.gestation else "🥚 Incubation", incubation),
+            ("🍼 Baby (hand-feed)", fmt_duration(t.baby)),
+            ("🦖 Adolescent at", fmt_duration(t.juvenile_end)),
+            ("🎉 Fully grown", fmt_duration(t.maturation)),
+            ("🤗 Cuddle every", fmt_duration(t.cuddle_interval)),
+            ("💯 Imprint", f"{_pct(t.imprint_per_cuddle)} per cuddle\n"
+                           f"{t.cuddles_planned} cuddle{'s' * (t.cuddles_planned != 1)} → {_pct(t.max_imprint)}"),
+            ("💞 Mating cooldown", f"{fmt_duration(t.mating_min)} – {fmt_duration(t.mating_max)}"),
+        ]
+        embed = {
+            "title": f"{name}: breeding",
+            "color": WARN_COLOR if warnings else COLOR,
+            "description": "\n".join([self._profile_line(), *warnings]),
+            "fields": [{"name": n, "value": v, "inline": True} for n, v in fields],
+            "footer": {"text": "Times from birth. Press a button when it happens to get reminders."},
+        }
+        start = ("🤰 Pregnant: start", f"{P}breed {name} pregnant") if t.gestation \
+            else ("🥚 Egg laid: start", f"{P}breed {name} egg")
+        return Reply(embed=embed, buttons=[start, ("🍼 Baby born: start", f"{P}breed {name} born"),
+                                           ("💞 Mating cooldown", f"{P}mating {name} start")])
+
+    def _breed_started(self, job: dict, t: BreedingTimes, ctx: Context) -> Reply:
+        lines = [f"Started **#{job['id']} {label(job)}**. Reminders go to {self._where(ctx)}."]
+        upcoming = self.timers.upcoming(job)
+        cuddles = [e for e in upcoming if e.cuddle]
+        for event in upcoming:
+            if event.key == "hatch":
+                lines.append(f"🐣 {'Born' if t.gestation else 'Hatches'} {stamp(event.at)}")
+                if t.egg_temp:
+                    lines.append(f"  keep the egg at {_num(t.egg_temp[0])}–{_num(t.egg_temp[1])} °C or it won't hatch")
+            elif cuddles and event is cuddles[0]:
+                lines.append(f"🤗 Cuddle {event.cuddle} of {job['cuddles_planned']} {stamp(event.at)}"
+                             + (f", then every {fmt_duration(job['interval'])}" if len(cuddles) > 1 else ""))
+            elif event.key == "juvenile":
+                lines.append(f"🦖 Juvenile (stop hand-feeding) {stamp(event.at)}")
+            elif event.key == "adult":
+                lines.append(f"🎉 Fully grown {stamp(event.at)}")
+        if not cuddles:
+            lines.append("No cuddles: it grows up before the first cuddle request.")
+        return text("\n".join(lines), ("✅ Cuddled", f"{P}cuddled {job['id']}"),
+                    ("❌ Cancel", f"{P}cancel {job['id']}"))
+
+    def cmd_cuddled(self, args: str, ctx: Context) -> list[Reply]:
+        job_id = _job_id(args) if args else None
+        if job_id is None:
+            if args:
+                return [text(f"Use the job number from `{P}timers`, e.g. `{P}cuddled 3`.")]
+            latest = self.timers.latest_breed()
+            if not latest:
+                return [text(f"No babies are running. Start one with `{P}breed <dino> born`.")]
+            job_id = latest["id"]
+        status, job = self.timers.cuddled(job_id)
+        if status == "missing":
+            return [text(f"There is no baby #{job_id}. `{P}timers` lists them.")]
+        next_cuddle = next((e for e in self.timers.upcoming(job) if e.cuddle), None)
+        when = f" Next cuddle {stamp(next_cuddle.at)}." if next_cuddle else ""
+        if status == "too_soon":
+            return [text(f"I already counted a cuddle for **{label(job)}** {stamp(job['anchor'])}.{when}")]
+        if status == "done" or not next_cuddle:
+            return [text(f"🎉 That was the last cuddle for **{label(job)}**. "
+                         f"It still pings you when it's a juvenile and fully grown.")]
+        return [text(f"✅ Cuddle {job['cuddles_done']} of {job['cuddles_planned']} for **{label(job)}**.{when}")]
+
+    def cmd_mating(self, args: str, ctx: Context) -> list[Reply]:
+        query, stage, nickname = _split_stage(args, {"start", "now", "mated"})
+        name, error = self._find(query, "mating")
+        if not name:
+            return error
+        t = self._times(name)
+        if stage is None:
+            return [text(f"💞 A female **{name}** can mate again after "
+                         f"**{fmt_duration(t.mating_min)} – {fmt_duration(t.mating_max)}** ({self._profile_line()}).",
+                         ("🔔 Remind me", f"{P}mating {name} start"))]
+        job = self.timers.add_mating(ctx.user_id, self._notify(ctx), name, t, nickname=nickname)
+        return [text(f"Started **#{job['id']}**: I'll ping {self._where(ctx)} when {label(job)} can mate again, "
+                     f"between {stamp(job['ready_min'])} and {stamp(job['ready_max'])}.",
+                     ("❌ Cancel", f"{P}cancel {job['id']}"))]
+
+    # ---------------- timers ----------------
+
+    def cmd_timer(self, args: str, ctx: Context) -> list[Reply]:
+        tokens = args.split(None, 1)
+        if tokens and tokens[0].lower() == "add":
+            tokens = tokens[1].split(None, 1) if len(tokens) > 1 else []
+        seconds = parse_duration(tokens[0]) if tokens else None
+        if not seconds:
+            return [text(f"Usage: `{P}timer 2h30m Generator fuel` (also 45m, 1d4h, 1:30)")]
+        what = tokens[1].strip()[:100] if len(tokens) > 1 else "Timer"
+        job = self.timers.add_timer(ctx.user_id, self._notify(ctx), seconds, what)
+        return [text(f"⏰ **#{job['id']}** {what}: {stamp(job['at'])} (in {self._where(ctx)})",
+                     ("❌ Cancel", f"{P}cancel {job['id']}"))]
+
+    def cmd_timers(self, args: str, ctx: Context) -> list[Reply]:
+        jobs = self.timers.listed()
+        if not jobs:
+            return [text(f"Nothing running. `{P}breed <dino>` or `{P}timer 2h <text>` starts something.")]
+        lines = []
+        for job in jobs:
+            upcoming = self.timers.upcoming(job)
+            nxt = upcoming[0] if upcoming else None
+            when = f"{stamp(nxt.at)}" if nxt else "now"
+            if job["kind"] == "breed":
+                left = job["cuddles_planned"] - job["cuddles_done"]
+                lines.append(f"`#{job['id']}` 🦖 **{label(job)}**: next {self._event_name(nxt)} {when}"
+                             f" · {left} cuddle{'s' * (left != 1)} left · adult {stamp(job['born_at'] + job['maturation'])}")
+            elif job["kind"] == "mating":
+                lines.append(f"`#{job['id']}` 💞 **{label(job)}** can mate {when}")
+            else:
+                lines.append(f"`#{job['id']}` ⏰ {job['label']} {when}")
+        return [text("\n".join(lines[:25]))]
+
+    @staticmethod
+    def _event_name(event) -> str:
+        if event is None:
+            return "-"
+        if event.cuddle:
+            return f"cuddle #{event.cuddle}"
+        return {"hatch": "birth", "juvenile": "juvenile", "adult": "adult"}.get(event.key, event.key)
+
+    def cmd_cancel(self, args: str, ctx: Context) -> list[Reply]:
+        job_id = _job_id(args)
+        if job_id is None:
+            return [text(f"Usage: `{P}cancel 3` (numbers are in `{P}timers`)")]
+        job = self.timers.cancel(job_id)
+        if not job:
+            return [text(f"Nothing running with number #{job_id}.")]
+        return [text(f"Cancelled #{job_id} ({label(job) if job['kind'] != 'timer' else job['label']}).")]
+
+    # ---------------- settings ----------------
+
+    def cmd_settings(self, args: str, ctx: Context) -> list[Reply]:
+        if ctx.files:
+            return [self._import(ctx.files)]
+        parts = args.split()
+        sub = parts[0].lower() if parts else ""
+        if sub == "set":
+            if len(parts) != 3:
+                return [text(f"Usage: `{P}settings set mature 10`. Keys: " + ", ".join(
+                    f"`{aliases[0]}`" for aliases, _ in KEYS.values()))]
+            key = resolve_key(parts[1])
+            try:
+                value = float(parts[2].replace(",", "."))
+            except ValueError:
+                value = 0
+            if not key or value <= 0:
+                return [text(f"`{parts[1]} {parts[2]}` doesn't work: use a key like `mature` and a number above 0.")]
+            self.settings.set_value(key, value)
+            return [text(f"`{key}` = **{_num(value)}** in profile `{self.settings.active}`.")]
+        if sub in ("singleplayer", "sp"):
+            if len(parts) < 2 or parts[1].lower() not in ("on", "off", "true", "false"):
+                return [text(f"Usage: `{P}settings singleplayer on` or `off`")]
+            on = parts[1].lower() in ("on", "true")
+            self.settings.set_singleplayer(on)
+            return [text(f"Singleplayer settings **{'on' if on else 'off'}** for `{self.settings.active}`."
+                         + (" Calibrations were cleared." if on else ""))]
+        if sub == "reset":
+            self.settings.reset()
+            return [text(f"Profile `{self.settings.active}` is back to 1x everything.")]
+        if sub:
+            return [text(f"Unknown option `{sub}`. Use `set`, `singleplayer` or `reset`, "
+                         "or attach your ini files to import them.")]
+        return [self._settings_embed()]
+
+    def _settings_embed(self) -> Reply:
+        profile = self.settings.profile
+        effective = self.settings.effective()
+        lines = []
+        for key, (aliases, desc) in KEYS.items():
+            base = float(profile["multipliers"].get(key, 1.0))
+            extra = []
+            if profile.get("singleplayer") and key in SINGLEPLAYER_BOOST:
+                extra.append(f"×{_num(SINGLEPLAYER_BOOST[key])} SP")
+            if key in profile.get("calibration", {}):
+                extra.append(f"×{_num(profile['calibration'][key])} calibrated")
+            shown = f"**{_num(base)}**" + (f" {' '.join(extra)} = **{_num(effective[key])}**" if extra else "")
+            lines.append(f"`{aliases[0]}` {desc}: {shown}")
+        others = [n for n in self.settings.profiles if n != self.settings.active]
+        return Reply(embed={
+            "title": f"Settings: profile {self.settings.active}",
+            "color": COLOR,
+            "description": "\n".join(lines),
+            "fields": [{"name": "Singleplayer settings", "value": "on" if profile.get("singleplayer") else "off",
+                        "inline": True},
+                       {"name": "Other profiles", "value": ", ".join(others) or "none", "inline": True}],
+            "footer": {"text": f"Attach Game.ini / GameUserSettings.ini to {P}settings to import. "
+                               + INI_HINT.replace("`", "")},
+        })
+
+    def _import(self, files: list[tuple[str, bytes]]) -> Reply:
+        found: dict[str, float] = {}
+        singleplayer = None
+        notes: list[str] = []
+        for name, data in files:
+            content = data.decode("utf-16") if data[:2] in (b"\xff\xfe", b"\xfe\xff") \
+                else data.decode("utf-8-sig", errors="replace")
+            values, sp, file_notes = parse_ini(content)
+            if not values and sp is None:
+                notes.append(f"`{name}`: none of the multipliers I use.")
+            found.update(values)
+            singleplayer = sp if sp is not None else singleplayer
+            notes.extend(file_notes)
+        if not found and singleplayer is None:
+            return text("Nothing to import. " + " ".join(notes) + "\n" + INI_HINT)
+        self.settings.import_values(found, singleplayer)
+        lines = [f"Imported into profile `{self.settings.active}`:"]
+        lines += [f"`{key}` = **{_num(value)}**" for key, value in found.items()]
+        if singleplayer is not None:
+            lines.append(f"Singleplayer settings: **{'on' if singleplayer else 'off'}**")
+        missing = [k for k in KEYS if k not in self.settings.profile["multipliers"]]
+        if missing:
+            lines.append("Not set (1x): " + ", ".join(f"`{k}`" for k in missing))
+        lines += [f"ℹ️ {n}" for n in dict.fromkeys(notes)]
+        if singleplayer is None and not self.settings.profile.get("singleplayer"):
+            lines.append(f"Playing singleplayer with *Singleplayer Settings* ticked? `{P}settings singleplayer on`")
+        return text("\n".join(lines))
+
+    def cmd_profile(self, args: str, ctx: Context) -> list[Reply]:
+        parts = args.split()
+        if not parts:
+            names = [f"**{n}** (active)" if n == self.settings.active else n for n in self.settings.profiles]
+            return [text("Profiles: " + ", ".join(names) + f"\n`{P}profile <name>` switches or creates one.",
+                         *[(n, f"{P}profile {n}") for n in self.settings.profiles if n != self.settings.active][:5])]
+        if parts[0].lower() == "delete" and len(parts) == 2:
+            if self.settings.delete(parts[1]):
+                return [text(f"Deleted profile `{parts[1].lower()}`.")]
+            return [text("Can't delete that one: it doesn't exist or it's the active profile.")]
+        created = self.settings.use(parts[0])
+        if created:
+            return [text(f"Created and switched to profile `{self.settings.active}` (1x everything). "
+                         f"Attach your ini files to `{P}settings` to fill it.")]
+        return [text(f"Switched to profile `{self.settings.active}`.")]
+
+    def cmd_calibrate(self, args: str, ctx: Context) -> list[Reply]:
+        tokens = args.split()
+        mode = "mature"
+        if tokens and tokens[-1].lower() in ("hatch", "egg", "gestation", "mature", "grow"):
+            mode = "hatch" if tokens.pop().lower() in ("hatch", "egg", "gestation") else "mature"
+        seconds = parse_duration(tokens.pop()) if len(tokens) >= 2 else None
+        if not seconds:
+            return [text(f"Usage: `{P}calibrate rex 4h10m` (the full grow time you saw in game), "
+                         f"or `{P}calibrate rex 25m hatch` for the egg.")]
+        name, error = self._find(" ".join(tokens), "calibrate")
+        if not name:
+            return error
+        key = "EggHatchSpeedMultiplier" if mode == "hatch" else "BabyMatureSpeedMultiplier"
+        t = self._times(name)
+        calculated = t.incubation if mode == "hatch" else t.maturation
+        if not calculated:
+            return [text(f"{name} has no {'incubation' if mode == 'hatch' else 'maturation'} time to calibrate.")]
+        old = float(self.settings.profile["calibration"].get(key, 1.0))
+        factor = old * calculated / seconds
+        self.settings.set_calibration(key, factor)
+        what = "hatch time" if mode == "hatch" else "grow time"
+        return [text(f"Calibrated `{key}` ×{_num(factor)} for profile `{self.settings.active}`: "
+                     f"{name} {what} {fmt_duration(calculated)} → **{fmt_duration(seconds)}**. "
+                     f"All creatures use this now.")]
+
+    # ---------------- info ----------------
+
+    def cmd_dinos(self, args: str, ctx: Context) -> list[Reply]:
+        if len(args.strip()) < 2:
+            return [text(f"Usage: `{P}dinos rex` (at least 2 letters)")]
+        names = self.dinos.search(args, need="breeding")
+        if not names:
+            return [text(f"No breedable creature matches `{args}`.")]
+        return [text(", ".join(names), *[(n, f"{P}breed {n}") for n in names[:5]])]

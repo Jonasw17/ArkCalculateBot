@@ -1,0 +1,8 @@
+# Discord bot framework
+discord.py>=2.3.0
+
+# Bot Hub web chat connection (hub_client.py); discord.py also needs it
+aiohttp>=3.9
+
+# Environment variable loader
+python-dotenv>=1.0.0

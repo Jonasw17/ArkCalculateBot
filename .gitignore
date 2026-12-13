@@ -1,0 +1,19 @@
+.env
+.idea
+.vscode
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Bot runtime data
+settings.json
+timers.json
+*.json.tmp
+hub_files/
+
+# Docker deploy
+state/
+deploy.log
+PAUSED

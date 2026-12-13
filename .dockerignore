@@ -1,0 +1,14 @@
+.git
+.github
+.idea
+.env
+state/
+tests/
+venv/
+.venv/
+**/__pycache__
+*.log
+*.tmp
+settings.json
+timers.json
+hub_files/
