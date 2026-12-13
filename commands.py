@@ -7,6 +7,7 @@ Commands.handle(query, ctx) takes the text without the "!" and returns a list of
 
 import logging
 
+import taming
 from breeding import BreedingTimes, compute
 from dino_data import DinoData
 from replies import COLOR, PREFIX, WARN_COLOR, Context, Reply, text
@@ -27,6 +28,7 @@ COMMANDS = [
     ("Breeding", "breed", "<dino> [egg|born] [nickname]", "Breeding times; egg/born starts the reminders"),
     ("Breeding", "cuddled", "[#]", "You just cuddled: the next reminders move to match"),
     ("Breeding", "mating", "<dino> [start]", "Female mating cooldown (start = remind me)"),
+    ("Taming", "tame", "<dino> [level] [food]", "Food, time, effectiveness and narcotics (level 150 if left out)"),
     ("Timers", "timer", "<2h30m> [text]", "A plain reminder"),
     ("Timers", "timers", "", "Everything that is running"),
     ("Timers", "cancel", "<#>", "Stop a breeding job or timer"),
@@ -50,6 +52,19 @@ def _pct(value: float) -> str:
 def _job_id(arg: str) -> int | None:
     arg = arg.strip().lstrip("#")
     return int(arg) if arg.isdigit() else None
+
+
+DEFAULT_LEVEL = 150
+TABLE_ROWS = 8
+
+
+def _split_level(args: str) -> tuple[str, int | None, str]:
+    """'woolly rhino 120 mutton' -> ('woolly rhino', 120, 'mutton'); no number -> level None."""
+    tokens = args.split()
+    for i, token in enumerate(tokens):
+        if i > 0 and token.isdigit():
+            return " ".join(tokens[:i]), int(token), " ".join(tokens[i + 1:])
+    return args.strip(), None, ""
 
 
 def _split_stage(args: str, words: set[str]) -> tuple[str, str | None, str]:
@@ -81,6 +96,7 @@ class Commands:
             "breed": self.cmd_breed, "baby": self.cmd_breed,
             "cuddled": self.cmd_cuddled, "cuddle": self.cmd_cuddled, "imprinted": self.cmd_cuddled,
             "mating": self.cmd_mating, "mate": self.cmd_mating,
+            "tame": self.cmd_tame, "taming": self.cmd_tame,
             "timer": self.cmd_timer, "timers": self.cmd_timers, "babies": self.cmd_timers,
             "cancel": self.cmd_cancel, "stop": self.cmd_cancel,
             "settings": self.cmd_settings, "profile": self.cmd_profile, "profiles": self.cmd_profile,
@@ -97,9 +113,11 @@ class Commands:
         if " " not in body:
             return [f"{P}{name} " for _, name, _, _ in COMMANDS if name.startswith(body.lower())][:15]
         cmd, rest = body.split(" ", 1)
-        if cmd.lower() not in ("breed", "mating", "calibrate") or len(rest.strip()) < 2:
+        cmd = cmd.lower()
+        if cmd not in ("breed", "mating", "calibrate", "tame") or len(rest.strip()) < 2:
             return []
-        return [f"{P}{cmd} {name}" for name in self.dinos.search(rest, need="breeding", limit=15)]
+        need = "taming" if cmd == "tame" else "breeding"
+        return [f"{P}{cmd} {name}" for name in self.dinos.search(rest, need=need, limit=15)]
 
     def _notify(self, ctx: Context) -> dict:
         """Where a new job's reminders go: the reminder channel, else where it was started
@@ -122,7 +140,9 @@ class Commands:
         if name:
             return name, []
         if not suggestions:
-            return None, [text(f"I don't know a creature called `{query}` that can breed. Try `{P}dinos {query[:4]}`.")]
+            what = "I have taming data for" if need == "taming" else "can breed"
+            return None, [text(f"I don't know a creature called `{query}` that {what}. "
+                               f"Try `{P}dinos {query[:4]}`.")]
         return None, [text("Did you mean one of these?",
                            *[(s, f"{P}{command} {s}") for s in suggestions[:5]])]
 
@@ -140,10 +160,10 @@ class Commands:
         groups: dict[str, list[str]] = {}
         for group, name, usage, desc in COMMANDS:
             groups.setdefault(group, []).append(f"`{P}{name}{' ' + usage if usage else ''}`: {desc}")
-        lines = [f"**ArkBot**: ARK: Survival Ascended breeding helper. {self._profile_line()}."]
+        lines = [f"**ArkBot**: ARK: Survival Ascended breeding and taming helper. {self._profile_line()}."]
         for group, items in groups.items():
             lines.append(f"\n**{group}**\n" + "\n".join(items))
-        lines.append(f"\nStart with `{P}settings` (attach your ini files) and `{P}breed rex`.")
+        lines.append(f"\nStart with `{P}settings` (attach your ini files), then `{P}breed rex` or `{P}tame rex 150`.")
         return [text("\n".join(lines))]
 
     # ---------------- breeding ----------------
@@ -437,3 +457,98 @@ class Commands:
         if not names:
             return [text(f"No breedable creature matches `{args}`.")]
         return [text(", ".join(names), *[(n, f"{P}breed {n}") for n in names[:5]])]
+
+    # ---------------- taming ----------------
+
+    def cmd_tame(self, args: str, ctx: Context) -> list[Reply]:
+        query, level, food_query = _split_level(args)
+        if level is None:
+            # "!tame woolly rhino mutton": no level, so find where the creature ends and the food starts
+            words = query.split()
+            splits = [(" ".join(words[:i]), " ".join(words[i:])) for i in range(1, len(words))]
+            found = [(head, tail, self.dinos.find(head, need="taming")[0]) for head, tail in splits]
+            found = [(head, tail, name) for head, tail, name in found if name]
+            eats = [(head, tail) for head, tail, name in found
+                    if taming.find_food(tail, taming.foods_for(self.dinos.get(name)["taming"],
+                                                               self.dinos.default_food))]
+            if eats:
+                query, food_query = eats[0]
+            elif found and not self.dinos.is_exact(query):
+                query, food_query = found[-1][:2]   # longest creature name; the rest is a food it doesn't eat
+        name, error = self._find(query, "tame", need="taming")
+        if not name:
+            return error
+        level = level or DEFAULT_LEVEL
+        if not 1 <= level <= 1000:
+            return [text("The level must be between 1 and 1000.")]
+        dino = self.dinos.get(name)
+        foods = taming.foods_for(dino["taming"], self.dinos.default_food)
+        if food_query:
+            food = taming.find_food(food_query, foods)
+            if not food:
+                return [text(f"A {name} doesn't eat `{food_query}`. It eats: "
+                             + ", ".join(f.label for f in foods[:15]))]
+            foods = [food]
+        info = taming.compute(name, dino, self.dinos.default_food, level, self.settings.effective(), foods)
+        if food_query:
+            return [self._tame_detail(name, info, info.results[0])]
+        return [self._tame_overview(name, info, args_level=level)]
+
+    def _tame_method(self, info: "taming.TamingInfo") -> list[str]:
+        if info.passive:
+            return ["🤲 Passive tame: feed it while it's awake, don't knock it out."]
+        if not info.violent:
+            return ["❓ Special tame (not by knocking out or hand-feeding): check the wiki for how."]
+        lines = [f"💤 Knock it out, then feed it. It stays down **{fmt_duration(info.wakes_up_after)}** "
+                 f"without narcotics."]
+        ko = " · ".join(f"{n} {w.lower()}" for w, n in info.knockout())
+        if ko:
+            lines.append(f"🎯 Knock out (body hits): {ko}")
+        return lines
+
+    def _tame_overview(self, name: str, info: "taming.TamingInfo", args_level: int) -> Reply:
+        results = sorted(info.results, key=lambda r: (-round(r.effectiveness, 3), r.seconds))[:TABLE_ROWS]
+        narcotics = not info.passive and info.violent
+        rows = [f"{'Food':<24} {'Pcs':>4} {'Time':>8} {'TE':>4}" + (f" {'Narc':>4}" if narcotics else "")]
+        for r in results:
+            label = r.food.short_label if len(r.food.short_label) <= 24 else r.food.short_label[:23] + "…"
+            row = f"{label:<24} {r.pieces:>4} {fmt_duration(r.seconds):>8} {r.effectiveness * 100:>3.0f}%"
+            if narcotics:
+                row += f" {r.torpor_items.get('Narcotics', 0):>4}"
+            rows.append(row)
+        description = [self._profile_line(), *self._tame_method(info), "```", *rows, "```"]
+        if not results:
+            description.append("No food data for this creature.")
+        embed = {
+            "title": f"{name} level {info.level}: taming",
+            "color": COLOR,
+            "description": "\n".join(description)[:4000],
+            "footer": {"text": f"TE = taming effectiveness: +bonus levels. Narc = narcotics to keep it down. "
+                               f"{P}tame {name} {args_level} <food> for details."},
+        }
+        buttons = [(r.food.names[0][:60], f"{P}tame {name} {info.level} {r.food.names[0]}") for r in results[:4]]
+        return Reply(embed=embed, buttons=buttons)
+
+    def _tame_detail(self, name: str, info: "taming.TamingInfo", r: "taming.FoodResult") -> Reply:
+        fields = [
+            ("🍖 Food", f"{r.pieces} × {r.food.label}"),
+            ("⏱️ Time", fmt_duration(r.seconds)),
+            ("📈 Effectiveness", f"{_pct(r.effectiveness)}\nlevel {info.level} → **{info.level + r.bonus_levels}**"),
+        ]
+        if r.torpor_items:
+            if any(r.torpor_items.values()):
+                fields.append(("💊 To keep it down", "\n".join(f"{n} {item.lower()}" for item, n in r.torpor_items.items())
+                               + "\n(any one of these)"))
+            else:
+                fields.append(("💊 To keep it down", "nothing: it eats faster than it wakes up"))
+        if r.food.unconfirmed:
+            fields.append(("⚠️ Note", "The values for this food are not confirmed yet."))
+        embed = {
+            "title": f"{name} level {info.level}: {r.food.label}",
+            "color": COLOR,
+            "description": "\n".join([self._profile_line(), *self._tame_method(info)]),
+            "fields": [{"name": n, "value": v, "inline": True} for n, v in fields],
+            "footer": {"text": "Times assume it is hungry and eats as soon as it can."},
+        }
+        timer = (f"⏰ Timer {fmt_duration(r.seconds)}", f"{P}timer {r.seconds}s {name} lvl {info.level} tamed")
+        return Reply(embed=embed, buttons=[timer, ("📋 All foods", f"{P}tame {name} {info.level}")])

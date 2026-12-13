@@ -1,7 +1,8 @@
 # ArkCalculateBot
 
-A Discord bot for **ARK: Survival Ascended** breeding: hatch and grow times for your own settings,
-imprint (cuddle) reminders that ping you when the baby needs you, mating cooldowns and plain timers.
+A Discord bot for **ARK: Survival Ascended** breeding and taming: hatch and grow times for your own
+settings, imprint (cuddle) reminders that ping you when the baby needs you, taming food / time /
+narcotics, mating cooldowns and plain timers.
 It also works on the Bot Hub web page.
 
 Made for singleplayer and small unofficial servers: there's no server connection. You tell the
@@ -17,10 +18,12 @@ or a baby is born.
 | `!breed rex born Bob` | Same, starting from a baby born now |
 | `!cuddled [#]` | You just cuddled: the next cuddle reminder moves to one interval from now. Also a button on each reminder |
 | `!mating rex [start]` | Female mating cooldown; `start` reminds you when it's over |
+| `!tame rex 150` | Every food it eats: amount, time, taming effectiveness and narcotics, plus how many tranqs knock it out |
+| `!tame rex 150 mutton` | One food in detail: bonus levels, narcoberries / narcotics / bio toxins to keep it down, and a timer button |
 | `!timer 2h30m Gen fuel` | A plain reminder (45m, 1d4h, 1:30 also work) |
 | `!timers` / `!cancel 3` | What's running / stop one |
 | `!settings` | Show the multipliers. **Attach Game.ini and GameUserSettings.ini** to import them |
-| `!settings set mature 10` | Set one value (`hatch`, `mature`, `cuddle`, `imprint`, `mating`, `taming`, `babyfood`) |
+| `!settings set mature 10` | Set one value (`hatch`, `mature`, `cuddle`, `imprint`, `mating`, `taming`, `fooddrain`, `wildfooddrain`, `torpordrain`, `babyfood`) |
 | `!settings singleplayer on` | ARK's *Singleplayer Settings* option: applies its extra speed-ups |
 | `!profile friend` | Switch or create a settings profile, e.g. `solo` and `friend` |
 | `!calibrate rex 4h10m [hatch]` | Make the times match the game: give the grow (or hatch) time you saw |
@@ -37,6 +40,7 @@ Dedicated servers: `ShooterGame\Saved\Config\WindowsServer\`.
 
 The bot reads `EggHatchSpeedMultiplier`, `BabyMatureSpeedMultiplier`, `BabyCuddleIntervalMultiplier`,
 `BabyImprintAmountMultiplier`, `MatingIntervalMultiplier`, `TamingSpeedMultiplier`,
+`DinoCharacterFoodDrainMultiplier`, `WildDinoCharacterFoodDrainMultiplier`, `WildDinoTorporDrainMultiplier`,
 `BabyFoodConsumptionSpeedMultiplier` and `bUseSingleplayerSettings`, and ignores everything else.
 
 ### Reminders
@@ -60,6 +64,18 @@ Creature data and formulas come from [ARK Smart Breeding](https://github.com/cad
 - cuddle interval = 8h × `BabyCuddleIntervalMultiplier`
 - imprint per cuddle = `CuddleMult / (maturation / (8h × ImprintAmountMult) − 0.25)`, at most 100%
 - *Singleplayer Settings* multiplies hatch ×10, mature ×36.8, cuddle interval ×0.167, mating ×0.125, taming ×2.5
+
+Taming (`taming.py`, from ASB's `Taming.cs`):
+
+- affinity needed = base + per level × level; each food gives its affinity × `TamingSpeedMultiplier` × 4
+  (ARK's built-in 4x), × the passive-tame bonus for creatures you feed while awake
+- time = pieces × food value / (the creature's food drain × `DinoCharacterFoodDrainMultiplier` ×
+  `WildDinoCharacterFoodDrainMultiplier`)
+- taming effectiveness = 1 / (1 + ineffectiveness × pieces / affinity per piece); bonus levels = level × TE / 2.
+  Damage while taming isn't counted
+- narcotics = torpor it loses while eating (drain grows with level, × `WildDinoTorporDrainMultiplier`)
+  minus the torpor it has, per item
+- knockout = torpor / torpor per body hit (no head shot or bone damage bonus)
 
 If the game shows different times (a mod, or a game update), use `!calibrate`.
 
@@ -96,8 +112,3 @@ creature names and an attach button for the ini files.
 pip install -r requirements-dev.txt
 pytest
 ```
-
-## Planned
-
-- `!tame <dino> <level> [food]`: food amount, taming time and narcotics. `tools/export_dino_data.py`
-  already exports the taming numbers; ASB's `tamingFoodData.json` has the food values.

@@ -28,6 +28,9 @@ KEYS: dict[str, tuple[tuple[str, ...], str]] = {
     "BabyImprintAmountMultiplier": (("imprint", "imprintamount"), "Imprint gained per cuddle"),
     "MatingIntervalMultiplier": (("mating", "matinginterval"), "Female mating cooldown (lower = shorter)"),
     "TamingSpeedMultiplier": (("taming", "tame"), "Taming speed"),
+    "DinoCharacterFoodDrainMultiplier": (("fooddrain", "dinofood"), "How fast creatures get hungry"),
+    "WildDinoCharacterFoodDrainMultiplier": (("wildfooddrain", "wildfood"), "How fast wild creatures get hungry"),
+    "WildDinoTorporDrainMultiplier": (("torpordrain", "torpor"), "How fast wild creatures wake up"),
     "BabyFoodConsumptionSpeedMultiplier": (("babyfood",), "How fast babies eat"),
 }
 

@@ -61,6 +61,7 @@ class DinoData:
     def __init__(self, path: Path | str = DATA_FILE):
         data = json.loads(Path(path).read_text(encoding="utf-8"))
         self.source: dict = data.get("source", {})
+        self.default_food: dict = data.get("defaultFood", {})
         self.dinos: dict[str, dict] = data["dinos"]
         self._by_norm = {_norm(name): name for name in self.dinos}
         self._aliases = {_norm(k): v for k, v in ALIASES.items() if v in self.dinos}
@@ -68,10 +69,22 @@ class DinoData:
     def get(self, name: str) -> dict:
         return self.dinos[name]
 
+    def is_exact(self, query: str) -> bool:
+        """True when the query is a creature's full name or a nickname, not a guess."""
+        key = _norm(query)
+        return key in self._by_norm or key in self._aliases
+
+    def has(self, name: str, need: str | None) -> bool:
+        """need: None, "breeding", or "taming" (only creatures with taming food data count)."""
+        dino = self.dinos[name]
+        if need == "taming":
+            return bool(dino.get("taming", {}).get("eats"))
+        return need is None or need in dino
+
     def find(self, query: str, need: str | None = None) -> tuple[str | None, list[str]]:
         """Best match for what someone typed. Returns (name, []) or (None, suggestions).
         need="breeding" or "taming" only considers creatures that have that data."""
-        names = [n for n in self.dinos if need is None or need in self.dinos[n]]
+        names = [n for n in self.dinos if self.has(n, need)]
         allowed = set(names)
         key = _norm(query)
         if not key:
@@ -109,5 +122,5 @@ class DinoData:
                 return 1, len(name)
             return 2, len(name)
 
-        found = [n for n in self.dinos if (need is None or need in self.dinos[n]) and key in _norm(n)]
+        found = [n for n in self.dinos if self.has(n, need) and key in _norm(n)]
         return sorted(found, key=lambda n: (*rank(n), n.lower()))[:limit]
