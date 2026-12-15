@@ -7,6 +7,7 @@ Commands.handle(query, ctx) takes the text without the "!" and returns a list of
 
 import logging
 
+import roles as role_data
 import taming
 from breeding import BreedingTimes, compute
 from dino_data import DinoData
@@ -29,6 +30,9 @@ COMMANDS = [
     ("Breeding", "cuddled", "[#]", "You just cuddled: the next reminders move to match"),
     ("Breeding", "mating", "<dino> [start]", "Female mating cooldown (start = remind me)"),
     ("Taming", "tame", "<dino> [level] [food]", "Food, time, effectiveness and narcotics (level 150 if left out)"),
+    ("Find", "best", "<tank|damage|fast> [land|air|water] [map]",
+     "Good creatures for a job, e.g. `!tank land ragnarok`, `!water fast damage`"),
+    ("Find", "map", "[name | off]", "The map `!best` uses when you don't type one"),
     ("Timers", "timer", "<2h30m> [text]", "A plain reminder"),
     ("Timers", "timers", "", "Everything that is running"),
     ("Timers", "cancel", "<#>", "Stop a breeding job or timer"),
@@ -52,6 +56,14 @@ def _pct(value: float) -> str:
 def _job_id(arg: str) -> int | None:
     arg = arg.strip().lstrip("#")
     return int(arg) if arg.isdigit() else None
+
+
+ROLE_TITLES = {"tank": "Tank", "damage": "Damage", "speed": "Fast"}
+ROLE_ICONS = {"tank": "🛡️", "damage": "⚔️", "speed": "💨"}
+
+
+def _bar(rating: int) -> str:
+    return "●" * rating + "○" * (5 - rating)
 
 
 DEFAULT_LEVEL = 150
@@ -78,10 +90,11 @@ def _split_stage(args: str, words: set[str]) -> tuple[str, str | None, str]:
 
 class Commands:
     def __init__(self, settings: SettingsStore, dinos: DinoData, timers: TimerStore,
-                 reminder_channel_id: int | None = None):
+                 reminder_channel_id: int | None = None, roles: role_data.RoleData | None = None):
         self.settings = settings
         self.dinos = dinos
         self.timers = timers
+        self.roles = roles or role_data.RoleData()
         self.reminder_channel_id = reminder_channel_id   # REMINDER_CHANNEL_ID: every reminder goes here
 
     # ---------------- routing ----------------
@@ -102,7 +115,12 @@ class Commands:
             "settings": self.cmd_settings, "profile": self.cmd_profile, "profiles": self.cmd_profile,
             "calibrate": self.cmd_calibrate,
             "dinos": self.cmd_dinos, "dino": self.cmd_dinos,
+            "best": self.cmd_best, "find": self.cmd_best, "recommend": self.cmd_best,
+            "map": self.cmd_map, "maps": self.cmd_map,
         }.get(cmd)
+        if handler is None and (cmd in role_data.ROLE_WORDS or cmd in role_data.HABITAT_WORDS
+                                or cmd in role_data.AMPHIBIOUS_WORDS):
+            return self.cmd_best(f"{cmd} {args}", ctx)   # "!tank land ragnarok", "!air damage", "!water fast"
         if handler is None:
             return [text(f"Unknown command `{P}{cmd}`. `{P}help` lists them all.")]
         return handler(args, ctx)
@@ -114,6 +132,12 @@ class Commands:
             return [f"{P}{name} " for _, name, _, _ in COMMANDS if name.startswith(body.lower())][:15]
         cmd, rest = body.split(" ", 1)
         cmd = cmd.lower()
+        if cmd == "map" or cmd in role_data.ROLE_WORDS or cmd in role_data.HABITAT_WORDS or cmd == "best":
+            last = rest.split(" ")[-1].lower()
+            head = rest[:len(rest) - len(last)]
+            if len(last) < 1:
+                return []
+            return [f"{P}{cmd} {head}{key}" for key in self.roles.maps if key.startswith(last)][:15]
         if cmd not in ("breed", "mating", "calibrate", "tame") or len(rest.strip()) < 2:
             return []
         need = "taming" if cmd == "tame" else "breeding"
@@ -152,7 +176,9 @@ class Commands:
     def _profile_line(self) -> str:
         sp = " · singleplayer settings on" if self.settings.profile.get("singleplayer") else ""
         cal = " · calibrated" if self.settings.profile.get("calibration") else ""
-        return f"Profile `{self.settings.active}`{sp}{cal}"
+        map_key = self.settings.profile.get("map")
+        on_map = f" · map {self.roles.map_name(map_key)}" if map_key in self.roles.maps else ""
+        return f"Profile `{self.settings.active}`{on_map}{sp}{cal}"
 
     # ---------------- help ----------------
 
@@ -160,10 +186,10 @@ class Commands:
         groups: dict[str, list[str]] = {}
         for group, name, usage, desc in COMMANDS:
             groups.setdefault(group, []).append(f"`{P}{name}{' ' + usage if usage else ''}`: {desc}")
-        lines = [f"**ArkBot**: ARK: Survival Ascended breeding and taming helper. {self._profile_line()}."]
+        lines = [f"**ArkBot**: ARK: Survival Ascended breeding, taming and creature-picking helper. {self._profile_line()}."]
         for group, items in groups.items():
             lines.append(f"\n**{group}**\n" + "\n".join(items))
-        lines.append(f"\nStart with `{P}settings` (attach your ini files), then `{P}breed rex` or `{P}tame rex 150`.")
+        lines.append(f"\nStart with `{P}settings` (attach your ini files), then `{P}breed rex`, `{P}tame rex 150` or `{P}tank land ragnarok`.")
         return [text("\n".join(lines))]
 
     # ---------------- breeding ----------------
@@ -457,6 +483,72 @@ class Commands:
         if not names:
             return [text(f"No breedable creature matches `{args}`.")]
         return [text(", ".join(names), *[(n, f"{P}breed {n}") for n in names[:5]])]
+
+    # ---------------- find: good creatures for a job ----------------
+
+    def _map_list(self) -> str:
+        return ", ".join(f"`{key}`" for key in self.roles.maps)
+
+    def cmd_map(self, args: str, ctx: Context) -> list[Reply]:
+        arg = args.strip()
+        current = self.settings.profile.get("map")
+        if not arg:
+            now = f"**{self.roles.map_name(current)}**" if current in self.roles.maps else "none (all maps)"
+            return [text(f"Map for profile `{self.settings.active}`: {now}.\n"
+                         f"Set it with `{P}map ragnarok`, clear it with `{P}map off`. Maps: {self._map_list()}")]
+        if arg.lower() in ("off", "none", "clear", "all"):
+            self.settings.set_map(None)
+            return [text(f"Map cleared: `{P}best` now looks at every map unless you name one.")]
+        key = self.roles.map_key(arg)
+        if not key:
+            return [text(f"Unknown map `{arg}`. Maps: {self._map_list()}")]
+        self.settings.set_map(key)
+        return [text(f"Map set to **{self.roles.map_name(key)}** for profile `{self.settings.active}`. "
+                     f"`{P}tank land` now only lists creatures found there.")]
+
+    def cmd_best(self, args: str, ctx: Context) -> list[Reply]:
+        q = self.roles.parse(args)
+        if q.unknown:
+            return [text(f"I don't know `{' '.join(q.unknown)}`. Use roles (tank, damage, fast), "
+                         f"where it lives (land, air, water, amphibious) and a map: {self._map_list()}.\n"
+                         f"e.g. `{P}tank land ragnarok`, `{P}air damage`, `{P}water fast damage island`")]
+        if not q.roles and not q.habitats and not q.amphibious:
+            return [text(f"What should it be good at? e.g. `{P}tank land ragnarok`, `{P}air damage`, "
+                         f"`{P}water fast damage`. Roles: tank, damage, fast.")]
+        typed_map = q.map_key is not None
+        if not typed_map and self.settings.profile.get("map") in self.roles.maps:
+            q.map_key = self.settings.profile["map"]
+        picks = self.roles.best(q)
+        roles = q.roles or list(role_data.ROLES)
+        where = " / ".join(sorted(q.habitats)) if q.habitats else ""
+        if q.amphibious:
+            where = (where + " amphibious").strip()
+        title = " + ".join(ROLE_TITLES[r] for r in roles) + (f" · {where}" if where else "")
+        map_text = self.roles.map_name(q.map_key) if q.map_key else "any map"
+        if not picks:
+            return [text(f"No {where or 'matching'} creature on {map_text} is rated for that. "
+                         f"Try without the map, or another habitat.")]
+        lines = []
+        for i, pick in enumerate(picks, 1):
+            bars = "  ".join(f"{ROLE_ICONS[r]}{_bar(pick.ratings[r])}" for r in role_data.ROLES)
+            tag = " · amphibious" if {"land", "water"} <= set(pick.habitat) else ""
+            lines.append(f"**{i}. {pick.name}**{tag}\n{bars}\n{pick.note}")
+        footer = "Ratings 1–5 for PvE, a shortlist rather than a tier list. 🛡️ tank ⚔️ damage 💨 speed."
+        if not q.map_key:
+            footer += f" Add a map (e.g. ragnarok) or set one with {P}map."
+        elif not typed_map:
+            footer += f" Map from your profile ({P}map to change)."
+        embed = {"title": f"{title} · {map_text}"[:256], "description": "\n\n".join(lines)[:4096],
+                 "color": COLOR, "footer": {"text": footer}}
+        buttons = []
+        for pick in picks[:4]:
+            if pick.name not in self.dinos.dinos:
+                continue
+            if self.dinos.has(pick.name, "taming"):
+                buttons.append((f"🍖 {pick.name}", f"{P}tame {pick.name}"))
+            elif self.dinos.has(pick.name, "breeding"):
+                buttons.append((f"🥚 {pick.name}", f"{P}breed {pick.name}"))
+        return [Reply(embed=embed, buttons=buttons)]
 
     # ---------------- taming ----------------
 

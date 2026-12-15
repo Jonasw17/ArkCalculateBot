@@ -33,7 +33,7 @@ class HubBridge:
     def bot_info(self, name: str = "ArkBot", avatar: str = "") -> dict:
         return {
             "name": name,
-            "description": "ARK: Survival Ascended breeding, imprint reminders, taming and timers",
+            "description": "ARK: Survival Ascended breeding, imprint reminders, taming, creature picks per map and timers",
             "avatar": avatar,
             "color": COLOR,
             "prefix": PREFIX,

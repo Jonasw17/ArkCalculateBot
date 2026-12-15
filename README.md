@@ -2,7 +2,7 @@
 
 A Discord bot for **ARK: Survival Ascended** breeding and taming: hatch and grow times for your own
 settings, imprint (cuddle) reminders that ping you when the baby needs you, taming food / time /
-narcotics, mating cooldowns and plain timers.
+narcotics, mating cooldowns, plain timers, and "which creature is good at this on my map".
 It also works on the Bot Hub web page.
 
 Made for singleplayer and small unofficial servers: there's no server connection. You tell the
@@ -20,6 +20,10 @@ or a baby is born.
 | `!mating rex [start]` | Female mating cooldown; `start` reminds you when it's over |
 | `!tame rex 150` | Every food it eats: amount, time, taming effectiveness and narcotics, plus how many tranqs knock it out |
 | `!tame rex 150 mutton` | One food in detail: bonus levels, narcoberries / narcotics / bio toxins to keep it down, and a timer button |
+| `!tank land ragnarok` | Best tanks that walk and spawn on Ragnarok, with 1–5 ratings and tame / breed buttons |
+| `!air damage ragnarok` | Flyers with the most damage. Words go in any order |
+| `!water fast damage` | Speed first, then damage (the first role weighs most). `amphibious` also works |
+| `!map ragnarok` | Default map for the profile, so `!tank land` is enough. `!map off` clears it |
 | `!timer 2h30m Gen fuel` | A plain reminder (45m, 1d4h, 1:30 also work) |
 | `!timers` / `!cancel 3` | What's running / stop one |
 | `!settings` | Show the multipliers. **Attach Game.ini and GameUserSettings.ini** to import them |
@@ -78,6 +82,14 @@ Taming (`taming.py`, from ASB's `Taming.cs`):
 - knockout = torpor / torpor per body hit (no head shot or bone damage bonus)
 
 If the game shows different times (a mod, or a game update), use `!calibrate`.
+
+Which creature is good at what (`!best`, `!tank`, `!air` …) comes from `data/roles.json`, written by hand:
+
+- `maps`: per ASA map, the creatures that spawn wild there (or are tamed from stolen eggs), from the
+  Creatures section of each map page on [ark.wiki.gg](https://ark.wiki.gg) (December 2026).
+  Aberrant creatures use the normal creature's rating and only show up on maps where the normal one doesn't spawn
+- `creatures`: tank / damage / speed from 1 to 5 plus a one-line note. These are rough PvE judgments meant as a
+  shortlist. Edit them if you disagree. Creatures without a rating (Dodo, bugs, …) are skipped
 
 Update the creature data after big ARK updates:
 

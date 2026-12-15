@@ -164,8 +164,19 @@ class SettingsStore:
         self.profile["calibration"][key] = factor
         self._save()
 
+    def set_map(self, map_key: str | None):
+        """The map !tank / !best use when none is typed (None clears it)."""
+        if map_key:
+            self.profile["map"] = map_key
+        else:
+            self.profile.pop("map", None)
+        self._save()
+
     def reset(self):
+        map_key = self.profile.get("map")   # reset is about multipliers; keep the map
         self.profiles[self.active] = _new_profile()
+        if map_key:
+            self.profiles[self.active]["map"] = map_key
         self._save()
 
     def effective(self) -> dict[str, float]:

@@ -1,0 +1,2369 @@
+{
+ "_about": "Hand-written. maps: creatures that spawn wild (or are tamed from eggs) per ASA map, from the Creatures section of each map page on ark.wiki.gg (Dec 2026). creatures: rough PvE ratings 1-5 for tank / damage / speed. Creatures without a rating are ignored by !best.",
+ "maps": {
+  "island": {
+   "name": "The Island",
+   "aliases": [
+    "theisland",
+    "ti"
+   ],
+   "creatures": [
+    "Achatina",
+    "Acrocanthosaurus",
+    "Allosaurus",
+    "Ammonite",
+    "Anglerfish",
+    "Ankylosaurus",
+    "Araneo",
+    "Archaeopteryx",
+    "Archelon",
+    "Argentavis",
+    "Arthropluera",
+    "Attack Drone",
+    "Baryonyx",
+    "Basilosaurus",
+    "Beelzebufo",
+    "Brontosaurus",
+    "Carbonemys",
+    "Carcharodontosaurus",
+    "Carnotaurus",
+    "Castoroides",
+    "Cat",
+    "Ceratosaurus",
+    "Chalicotherium",
+    "Cnidaria",
+    "Coelacanth",
+    "Compy",
+    "Cryolophosaurus",
+    "Daeodon",
+    "Defense Unit",
+    "Deinosuchus",
+    "Deinotherium",
+    "Dilophosaur",
+    "Dimetrodon",
+    "Dimorphodon",
+    "Diplocaulus",
+    "Diplodocus",
+    "Dire Bear",
+    "Direwolf",
+    "Dodo",
+    "Doedicurus",
+    "Dung Beetle",
+    "Dunkleosteus",
+    "Electrophorus",
+    "Equus",
+    "Eurypterid",
+    "Gallimimus",
+    "Giant Bee",
+    "Giganotosaurus",
+    "Gigantopithecus",
+    "Gigantoraptor",
+    "Helicoprion",
+    "Hesperornis",
+    "Hyaenodon",
+    "Ichthyornis",
+    "Ichthyosaurus",
+    "Iguanodon",
+    "Kairuku",
+    "Kaprosuchus",
+    "Kentrosaurus",
+    "Leech",
+    "Leedsichthys",
+    "Liopleurodon",
+    "Lystrosaurus",
+    "Mammoth",
+    "Manta",
+    "Megalania",
+    "Megaloceros",
+    "Megalodon",
+    "Megalosaurus",
+    "Meganeura",
+    "Megatherium",
+    "Mesopithecus",
+    "Microraptor",
+    "Mosasaurus",
+    "Moschops",
+    "Onyc",
+    "Otter",
+    "Oviraptor",
+    "Ovis",
+    "Pachy",
+    "Pachyrhinosaurus",
+    "Paraceratherium",
+    "Parasaur",
+    "Pegomastax",
+    "Pelagornis",
+    "Phiomia",
+    "Piranha",
+    "Plesiosaur",
+    "Polar Bear",
+    "Polar Purlovia",
+    "Procoptodon",
+    "Pteranodon",
+    "Pulmonoscorpius",
+    "Purlovia",
+    "Quetzal",
+    "Raptor",
+    "Rex",
+    "Rhyniognatha",
+    "Sabertooth",
+    "Sabertooth Salmon",
+    "Sarco",
+    "Spino",
+    "Stegosaurus",
+    "Tapejara",
+    "Terror Bird",
+    "Therizinosaur",
+    "Thylacoleo",
+    "Titanoboa",
+    "Titanomyrma Drone",
+    "Titanosaur",
+    "Triceratops",
+    "Trilobite",
+    "Troodon",
+    "Tusoteuthis",
+    "Unicorn",
+    "Woolly Rhino",
+    "Xiphactinus",
+    "Yeti",
+    "Yutyrannus"
+   ]
+  },
+  "center": {
+   "name": "The Center",
+   "aliases": [
+    "thecenter"
+   ],
+   "creatures": [
+    "Achatina",
+    "Acrocanthosaurus",
+    "Allosaurus",
+    "Ammonite",
+    "Anglerfish",
+    "Ankylosaurus",
+    "Araneo",
+    "Archaeopteryx",
+    "Archelon",
+    "Argentavis",
+    "Arthropluera",
+    "Baryonyx",
+    "Basilosaurus",
+    "Beelzebufo",
+    "Brontosaurus",
+    "Burrowbuck",
+    "Carbonemys",
+    "Carcharodontosaurus",
+    "Carnotaurus",
+    "Castoroides",
+    "Cat",
+    "Ceratosaurus",
+    "Cerberax",
+    "Chalicotherium",
+    "Cnidaria",
+    "Coelacanth",
+    "Compy",
+    "Cryolophosaurus",
+    "Daeodon",
+    "Deinosuchus",
+    "Deinotherium",
+    "Dilophosaur",
+    "Dimetrodon",
+    "Dimorphodon",
+    "Diplocaulus",
+    "Diplodocus",
+    "Dire Bear",
+    "Direwolf",
+    "Dodo",
+    "Doedicurus",
+    "Dreadmare",
+    "Dung Beetle",
+    "Dunkleosteus",
+    "Elderclaw",
+    "Electrophorus",
+    "Enigmasaur",
+    "Equus",
+    "Eurypterid",
+    "Gallimimus",
+    "Giant Bee",
+    "Giganotosaurus",
+    "Gigantopithecus",
+    "Gigantoraptor",
+    "Helicoprion",
+    "Hesperornis",
+    "Hyaenodon",
+    "Ichthyornis",
+    "Ichthyosaurus",
+    "Iguanodon",
+    "Kairuku",
+    "Kaprosuchus",
+    "Kentrosaurus",
+    "Leech",
+    "Leedsichthys",
+    "Liopleurodon",
+    "Lystrosaurus",
+    "Mammoth",
+    "Manta",
+    "Megalania",
+    "Megaloceros",
+    "Megalodon",
+    "Megalosaurus",
+    "Meganeura",
+    "Megatherium",
+    "Mesopithecus",
+    "Microraptor",
+    "Mosasaurus",
+    "Moschops",
+    "Onyc",
+    "Otter",
+    "Oviraptor",
+    "Ovis",
+    "Pachy",
+    "Pachyrhinosaurus",
+    "Paraceratherium",
+    "Parasaur",
+    "Pegomastax",
+    "Pelagornis",
+    "Phiomia",
+    "Piranha",
+    "Plesiosaur",
+    "Procoptodon",
+    "Pteranodon",
+    "Pulmonoscorpius",
+    "Purlovia",
+    "Pyromane",
+    "Quetzal",
+    "Raptor",
+    "Rex",
+    "Sabertooth",
+    "Sabertooth Salmon",
+    "Sarco",
+    "Shastasaurus",
+    "Spino",
+    "Stegosaurus",
+    "Tapejara",
+    "Terror Bird",
+    "Therizinosaur",
+    "Thylacoleo",
+    "Titanoboa",
+    "Titanomyrma Drone",
+    "Titanosaur",
+    "Triceratops",
+    "Trilobite",
+    "Troodon",
+    "Tusoteuthis",
+    "Woolly Rhino",
+    "Xiphactinus",
+    "Yeti",
+    "Yutyrannus"
+   ]
+  },
+  "scorched": {
+   "name": "Scorched Earth",
+   "aliases": [
+    "desert",
+    "scorchedearth",
+    "se"
+   ],
+   "creatures": [
+    "Achatina",
+    "Acrocanthosaurus",
+    "Ankylosaurus",
+    "Araneo",
+    "Archaeopteryx",
+    "Argentavis",
+    "Arthropluera",
+    "Burrowbuck",
+    "Carnotaurus",
+    "Ceratosaurus",
+    "Cerberax",
+    "Coelacanth",
+    "Concavenator",
+    "Daeodon",
+    "Deathworm",
+    "Deinosuchus",
+    "Deinotherium",
+    "Direwolf",
+    "Doedicurus",
+    "Dreadmare",
+    "Dung Beetle",
+    "Electrophorus",
+    "Enigmasaur",
+    "Equus",
+    "Fasolasuchus",
+    "Fire Wyvern",
+    "Gallimimus",
+    "Giant Bee",
+    "Hyaenodon",
+    "Iguanodon",
+    "Jerboa",
+    "Kaprosuchus",
+    "Kentrosaurus",
+    "Lightning Wyvern",
+    "Lymantria",
+    "Lystrosaurus",
+    "Mantis",
+    "Megalania",
+    "Megalosaurus",
+    "Megatherium",
+    "Microraptor",
+    "Morellatops",
+    "Moschops",
+    "Oasisaur",
+    "Oil Jug Bug",
+    "Onyc",
+    "Ovis",
+    "Paraceratherium",
+    "Parasaur",
+    "Pegomastax",
+    "Phoenix",
+    "Piranha",
+    "Poison Wyvern",
+    "Procoptodon",
+    "Pulmonoscorpius",
+    "Purlovia",
+    "Pyromane",
+    "Raptor",
+    "Rex",
+    "Rock Elemental",
+    "Rubble Golem",
+    "Sabertooth",
+    "Tapejara",
+    "Terror Bird",
+    "Thorny Dragon",
+    "Thylacoleo",
+    "Titanoboa",
+    "Titanomyrma Drone",
+    "Titanosaur",
+    "Troodon",
+    "Vulture",
+    "Water Jug Bug",
+    "Yutyrannus"
+   ]
+  },
+  "aberration": {
+   "name": "Aberration",
+   "aliases": [
+    "ab",
+    "abb",
+    "aber"
+   ],
+   "creatures": [
+    "Aberrant Achatina",
+    "Aberrant Ankylosaurus",
+    "Aberrant Araneo",
+    "Aberrant Arthropluera",
+    "Aberrant Baryonyx",
+    "Aberrant Beelzebufo",
+    "Aberrant Carbonemys",
+    "Aberrant Carnotaurus",
+    "Aberrant Cnidaria",
+    "Aberrant Coelacanth",
+    "Aberrant Concavenator",
+    "Aberrant Dimetrodon",
+    "Aberrant Dimorphodon",
+    "Aberrant Diplocaulus",
+    "Aberrant Diplodocus",
+    "Aberrant Dire Bear",
+    "Aberrant Dodo",
+    "Aberrant Doedicurus",
+    "Aberrant Dung Beetle",
+    "Aberrant Equus",
+    "Aberrant Fasolasuchus",
+    "Aberrant Gigantopithecus",
+    "Aberrant Gigantoraptor",
+    "Aberrant Iguanodon",
+    "Aberrant Lystrosaurus",
+    "Aberrant Manta",
+    "Aberrant Megalania",
+    "Aberrant Megalosaurus",
+    "Aberrant Meganeura",
+    "Aberrant Moschops",
+    "Aberrant Otter",
+    "Aberrant Oviraptor",
+    "Aberrant Ovis",
+    "Aberrant Paraceratherium",
+    "Aberrant Parasaur",
+    "Aberrant Piranha",
+    "Aberrant Pulmonoscorpius",
+    "Aberrant Purlovia",
+    "Aberrant Raptor",
+    "Aberrant Salmon",
+    "Aberrant Sarco",
+    "Aberrant Spino",
+    "Aberrant Stegosaurus",
+    "Aberrant Titanoboa",
+    "Aberrant Triceratops",
+    "Aberrant Trilobite",
+    "Araneo",
+    "Basilisk",
+    "Bulbdog",
+    "Burrowbuck",
+    "Cosmo",
+    "Dimorphodon",
+    "Elderclaw",
+    "Elemental Reaper King",
+    "Enigmasaur",
+    "Featherlight",
+    "Giant Queen Bee",
+    "Glowbug",
+    "Glowtail",
+    "Karkinos",
+    "Lamprey",
+    "Megalania",
+    "Nameless",
+    "Purlovia",
+    "Pyromane",
+    "R-Reaper King",
+    "Ravager",
+    "Reaper King",
+    "Reaper Queen",
+    "Rock Drake",
+    "Roll Rat",
+    "Seeker",
+    "Shinehorn",
+    "Subterranean Reaper King",
+    "Surface Reaper King",
+    "Yi Ling"
+   ]
+  },
+  "extinction": {
+   "name": "Extinction",
+   "aliases": [
+    "ex",
+    "ext",
+    "extinct"
+   ],
+   "creatures": [
+    "Achatina",
+    "Acrocanthosaurus",
+    "Allosaurus",
+    "Ankylosaurus",
+    "Araneo",
+    "Archaeopteryx",
+    "Argentavis",
+    "Armadoggo",
+    "Arthropluera",
+    "Baryonyx",
+    "Beelzebufo",
+    "Brontosaurus",
+    "Burrowbuck",
+    "Carbonemys",
+    "Carcharodontosaurus",
+    "Carnotaurus",
+    "Castoroides",
+    "Ceratosaurus",
+    "Cerberax",
+    "Chalicotherium",
+    "Coelacanth",
+    "Compy",
+    "Concavenator",
+    "Cryolophosaurus",
+    "Daeodon",
+    "Defense Unit",
+    "Deinosuchus",
+    "Deinotherium",
+    "Desert Titan Flock",
+    "Dilophosaur",
+    "Dimetrodon",
+    "Dimorphodon",
+    "Diplodocus",
+    "Dire Bear",
+    "Direwolf",
+    "Dodo",
+    "Doedicurus",
+    "Dreadmare",
+    "Dreadnoughtus",
+    "Dung Beetle",
+    "Elderclaw",
+    "Enforcer",
+    "Enigmasaur",
+    "Equus",
+    "Forest Wyvern",
+    "Gacha",
+    "Gallimimus",
+    "Gasbags",
+    "Giant Bee",
+    "Giganotosaurus",
+    "Gigantoraptor",
+    "Hesperornis",
+    "Hyaenodon",
+    "Ichthyornis",
+    "Iguanodon",
+    "Kairuku",
+    "Kaprosuchus",
+    "Kentrosaurus",
+    "Lymantria",
+    "Lystrosaurus",
+    "Mammoth",
+    "Managarmr",
+    "Mantis",
+    "Mega Mek",
+    "Megalania",
+    "Megaloceros",
+    "Megalosaurus",
+    "Meganeura",
+    "Megatherium",
+    "Mek",
+    "Mesopithecus",
+    "Microraptor",
+    "Morellatops",
+    "Moschops",
+    "Onyc",
+    "Otter",
+    "Oviraptor",
+    "Ovis",
+    "Pachy",
+    "Pachyrhinosaurus",
+    "Paraceratherium",
+    "Parasaur",
+    "Pegomastax",
+    "Phiomia",
+    "Piranha",
+    "Polar Bear",
+    "Polar Purlovia",
+    "Procoptodon",
+    "Pteranodon",
+    "Pulmonoscorpius",
+    "Purlovia",
+    "Quetzal",
+    "Raptor",
+    "Rex",
+    "Rock Elemental",
+    "Rubble Golem",
+    "Sabertooth",
+    "Sabertooth Salmon",
+    "Sarco",
+    "Scout",
+    "Snow Owl",
+    "Spino",
+    "Stegosaurus",
+    "Tapejara",
+    "Terror Bird",
+    "Therizinosaur",
+    "Thorny Dragon",
+    "Thylacoleo",
+    "Titanoboa",
+    "Titanomyrma Drone",
+    "Triceratops",
+    "Troodon",
+    "Velonasaur",
+    "Woolly Rhino",
+    "Yeti",
+    "Yutyrannus"
+   ]
+  },
+  "ragnarok": {
+   "name": "Ragnarok",
+   "aliases": [
+    "rag",
+    "ragna"
+   ],
+   "creatures": [
+    "Aberrant Dodo",
+    "Aberrant Megalania",
+    "Achatina",
+    "Acrocanthosaurus",
+    "Allosaurus",
+    "Ammonite",
+    "Anglerfish",
+    "Ankylosaurus",
+    "Araneo",
+    "Archaeopteryx",
+    "Archelon",
+    "Argentavis",
+    "Arthropluera",
+    "Baryonyx",
+    "Basilosaurus",
+    "Beelzebufo",
+    "Bison",
+    "Brontosaurus",
+    "Burrowbuck",
+    "Carbonemys",
+    "Carcharodontosaurus",
+    "Carnotaurus",
+    "Castoroides",
+    "Cat",
+    "Ceratosaurus",
+    "Cerberax",
+    "Chalicotherium",
+    "Cnidaria",
+    "Coelacanth",
+    "Compy",
+    "Concavenator",
+    "Cryolophosaurus",
+    "Daeodon",
+    "Deathworm",
+    "Deinosuchus",
+    "Deinotherium",
+    "Dilophosaur",
+    "Dimetrodon",
+    "Dimorphodon",
+    "Diplocaulus",
+    "Diplodocus",
+    "Dire Bear",
+    "Dire Polar Bear",
+    "Direwolf",
+    "Dodo",
+    "Doedicurus",
+    "Dreadmare",
+    "Dung Beetle",
+    "Dunkleosteus",
+    "Elderclaw",
+    "Electrophorus",
+    "Enigmasaur",
+    "Equus",
+    "Eurypterid",
+    "Fasolasuchus",
+    "Featherlight",
+    "Fire Wyvern",
+    "Gallimimus",
+    "Giant Bee",
+    "Giganotosaurus",
+    "Gigantopithecus",
+    "Gigantoraptor",
+    "Glowbug",
+    "Griffin",
+    "Helicoprion",
+    "Hesperornis",
+    "Hyaenodon",
+    "Ice Wyvern",
+    "Iceworm Male",
+    "Ichthyornis",
+    "Ichthyosaurus",
+    "Iguanodon",
+    "Jerboa",
+    "Kairuku",
+    "Kaprosuchus",
+    "Karkinos",
+    "Kentrosaurus",
+    "Leech",
+    "Lightning Wyvern",
+    "Liopleurodon",
+    "Lymantria",
+    "Lystrosaurus",
+    "Mammoth",
+    "Manta",
+    "Mantis",
+    "Megalania",
+    "Megaloceros",
+    "Megalodon",
+    "Megalosaurus",
+    "Meganeura",
+    "Megatherium",
+    "Mesopithecus",
+    "Microraptor",
+    "Morellatops",
+    "Mosasaurus",
+    "Moschops",
+    "Onyc",
+    "Otter",
+    "Oviraptor",
+    "Ovis",
+    "Pachy",
+    "Pachyrhinosaurus",
+    "Paraceratherium",
+    "Parasaur",
+    "Pegomastax",
+    "Pelagornis",
+    "Phiomia",
+    "Piranha",
+    "Plesiosaur",
+    "Poison Wyvern",
+    "Procoptodon",
+    "Pteranodon",
+    "Pulmonoscorpius",
+    "Purlovia",
+    "Pyromane",
+    "Quetzal",
+    "Raptor",
+    "Rex",
+    "Rhyniognatha",
+    "Rock Elemental",
+    "Sabertooth",
+    "Sabertooth Salmon",
+    "Sarco",
+    "Shinehorn",
+    "Spino",
+    "Stegosaurus",
+    "Tapejara",
+    "Terror Bird",
+    "Therizinosaur",
+    "Thorny Dragon",
+    "Thylacoleo",
+    "Titanoboa",
+    "Titanomyrma Drone",
+    "Titanosaur",
+    "Triceratops",
+    "Trilobite",
+    "Troodon",
+    "Tusoteuthis",
+    "Unicorn",
+    "Vulture",
+    "Woolly Rhino",
+    "Xiphactinus",
+    "Yutyrannus"
+   ]
+  },
+  "valguero": {
+   "name": "Valguero",
+   "aliases": [
+    "val",
+    "valg"
+   ],
+   "creatures": [
+    "Aberrant Anglerfish",
+    "Aberrant Araneo",
+    "Aberrant Baryonyx",
+    "Aberrant Beelzebufo",
+    "Aberrant Carbonemys",
+    "Aberrant Dimetrodon",
+    "Aberrant Dimorphodon",
+    "Aberrant Diplocaulus",
+    "Aberrant Diplodocus",
+    "Aberrant Dire Bear",
+    "Aberrant Dodo",
+    "Aberrant Doedicurus",
+    "Aberrant Electrophorus",
+    "Aberrant Equus",
+    "Aberrant Iguanodon",
+    "Aberrant Lystrosaurus",
+    "Aberrant Meganeura",
+    "Aberrant Moschops",
+    "Aberrant Ovis",
+    "Aberrant Paraceratherium",
+    "Aberrant Parasaur",
+    "Aberrant Pulmonoscorpius",
+    "Aberrant Raptor",
+    "Aberrant Salmon",
+    "Aberrant Sarco",
+    "Aberrant Spino",
+    "Aberrant Stegosaurus",
+    "Aberrant Titanoboa",
+    "Aberrant Triceratops",
+    "Aberrant Trilobite",
+    "Achatina",
+    "Acrocanthosaurus",
+    "Allosaurus",
+    "Ammonite",
+    "Anglerfish",
+    "Ankylosaurus",
+    "Araneo",
+    "Archaeopteryx",
+    "Archelon",
+    "Argentavis",
+    "Arthropluera",
+    "Baryonyx",
+    "Basilisk",
+    "Basilosaurus",
+    "Beelzebufo",
+    "Bison",
+    "Brontosaurus",
+    "Bulbdog",
+    "Carbonemys",
+    "Carcharodontosaurus",
+    "Carnotaurus",
+    "Castoroides",
+    "Cat",
+    "Ceratosaurus",
+    "Cerberax",
+    "Chalicotherium",
+    "Chalk Golem",
+    "Cnidaria",
+    "Coelacanth",
+    "Compy",
+    "Cosmo",
+    "Cryolophosaurus",
+    "Daeodon",
+    "Deinonychus",
+    "Deinosuchus",
+    "Deinotherium",
+    "Dilophosaur",
+    "Dimetrodon",
+    "Dimorphodon",
+    "Diplocaulus",
+    "Diplodocus",
+    "Dire Bear",
+    "Dire Polar Bear",
+    "Direwolf",
+    "Dodo",
+    "Doedicurus",
+    "Dreadmare",
+    "Dung Beetle",
+    "Dunkleosteus",
+    "Elderclaw",
+    "Electrophorus",
+    "Enigmasaur",
+    "Equus",
+    "Eurypterid",
+    "Featherlight",
+    "Fire Wyvern",
+    "Gallimimus",
+    "Giant Bee",
+    "Giganotosaurus",
+    "Gigantopithecus",
+    "Gigantoraptor",
+    "Glowbug",
+    "Glowtail",
+    "Helicoprion",
+    "Hesperornis",
+    "Hyaenodon",
+    "Ice Golem",
+    "Ice Wyvern",
+    "Ichthyornis",
+    "Ichthyosaurus",
+    "Iguanodon",
+    "Jerboa",
+    "Kairuku",
+    "Kaprosuchus",
+    "Karkinos",
+    "Kentrosaurus",
+    "Lamprey",
+    "Leech",
+    "Leedsichthys",
+    "Liopleurodon",
+    "Lymantria",
+    "Lystrosaurus",
+    "Mammoth",
+    "Manta",
+    "Mantis",
+    "Megaloceros",
+    "Megalodon",
+    "Meganeura",
+    "Megaraptor",
+    "Megatherium",
+    "Mesopithecus",
+    "Microraptor",
+    "Mosasaurus",
+    "Moschops",
+    "Nameless",
+    "Onyc",
+    "Otter",
+    "Oviraptor",
+    "Ovis",
+    "Pachy",
+    "Pachyrhinosaurus",
+    "Paraceratherium",
+    "Parasaur",
+    "Pegomastax",
+    "Pelagornis",
+    "Phiomia",
+    "Piranha",
+    "Plesiosaur",
+    "Procoptodon",
+    "Pteranodon",
+    "Pulmonoscorpius",
+    "Purlovia",
+    "Pyromane",
+    "Quetzal",
+    "Raptor",
+    "Ravager",
+    "Reaper Queen",
+    "Rex",
+    "Rhyniognatha",
+    "Rock Drake",
+    "Roll Rat",
+    "Sabertooth",
+    "Sabertooth Salmon",
+    "Sarco",
+    "Seeker",
+    "Shinehorn",
+    "Spino",
+    "Stegosaurus",
+    "Subterranean Reaper King",
+    "Tapejara",
+    "Terror Bird",
+    "Therizinosaur",
+    "Thylacoleo",
+    "Titanoboa",
+    "Titanomyrma Drone",
+    "Triceratops",
+    "Trilobite",
+    "Troodon",
+    "Tusoteuthis",
+    "Unicorn",
+    "Woolly Rhino",
+    "Xiphactinus",
+    "Yutyrannus"
+   ]
+  },
+  "astraeos": {
+   "name": "Astraeos",
+   "aliases": [
+    "ast",
+    "astra"
+   ],
+   "creatures": [
+    "Aberrant Araneo",
+    "Aberrant Arthropluera",
+    "Aberrant Carbonemys",
+    "Aberrant Carnotaurus",
+    "Aberrant Coelacanth",
+    "Aberrant Dimorphodon",
+    "Aberrant Diplodocus",
+    "Aberrant Dire Bear",
+    "Aberrant Dodo",
+    "Aberrant Doedicurus",
+    "Aberrant Equus",
+    "Aberrant Gigantoraptor",
+    "Aberrant Iguanodon",
+    "Aberrant Lystrosaurus",
+    "Aberrant Manta",
+    "Aberrant Meganeura",
+    "Aberrant Moschops",
+    "Aberrant Otter",
+    "Aberrant Oviraptor",
+    "Aberrant Ovis",
+    "Aberrant Paraceratherium",
+    "Aberrant Parasaur",
+    "Aberrant Piranha",
+    "Aberrant Pulmonoscorpius",
+    "Aberrant Raptor",
+    "Aberrant Salmon",
+    "Aberrant Sarco",
+    "Aberrant Spino",
+    "Aberrant Stegosaurus",
+    "Aberrant Titanoboa",
+    "Aberrant Triceratops",
+    "Achatina",
+    "Acrocanthosaurus",
+    "Allosaurus",
+    "Ammonite",
+    "Anglerfish",
+    "Ankylosaurus",
+    "Araneo",
+    "Archelon",
+    "Argentavis",
+    "Armadoggo",
+    "Arthropluera",
+    "Baryonyx",
+    "Basilosaurus",
+    "Beelzebufo",
+    "Bison",
+    "Boaratos",
+    "Brontosaurus",
+    "Bulbdog",
+    "Burrowbuck",
+    "Carbonemys",
+    "Carcharodontosaurus",
+    "Carnotaurus",
+    "Castoroides",
+    "Cat",
+    "Ceratosaurus",
+    "Cerberax",
+    "Chalicotherium",
+    "Cnidaria",
+    "Coelacanth",
+    "Compy",
+    "Concavenator",
+    "Cosmo",
+    "Cryolophosaurus",
+    "Daeodon",
+    "Deathworm",
+    "Deinosuchus",
+    "Deinotherium",
+    "Desmodus",
+    "Dilophosaur",
+    "Dimetrodon",
+    "Dimorphodon",
+    "Diplocaulus",
+    "Diplodocus",
+    "Dire Bear",
+    "Direwolf",
+    "Dodo",
+    "Doedicurus",
+    "Dreadmare",
+    "Dreadnoughtus",
+    "Dung Beetle",
+    "Dunkleosteus",
+    "Elderclaw",
+    "Electrophorus",
+    "Enigmasaur",
+    "Equus",
+    "Eurypterid",
+    "Fasolasuchus",
+    "Fire Wyvern",
+    "Gacha",
+    "Gallimimus",
+    "Gasbags",
+    "Giant Bee",
+    "Giganotosaurus",
+    "Gigantopithecus",
+    "Gigantoraptor",
+    "Glowtail",
+    "Grand Tortugar",
+    "Helicoprion",
+    "Hesperornis",
+    "Hyaenodon",
+    "Ichthyornis",
+    "Ichthyosaurus",
+    "Iguanodon",
+    "Jerboa",
+    "Kairuku",
+    "Kaprosuchus",
+    "Karkinos",
+    "Kentrosaurus",
+    "Kirayli",
+    "Leech",
+    "Lightning Wyvern",
+    "Liopleurodon",
+    "Lymantria",
+    "Lystrosaurus",
+    "Maeguana",
+    "Mammoth",
+    "Managarmr",
+    "Manta",
+    "Mantis",
+    "Megalania",
+    "Megaloceros",
+    "Megalodon",
+    "Megalosaurus",
+    "Meganeura",
+    "Megaraptor",
+    "Megatherium",
+    "Mesopithecus",
+    "Microraptor",
+    "Morellatops",
+    "Mosasaurus",
+    "Moschops",
+    "Oasisaur",
+    "Onyc",
+    "Otter",
+    "Oviraptor",
+    "Ovis",
+    "Pachy",
+    "Pachyrhinosaurus",
+    "Palaeoctopus",
+    "Paraceratherium",
+    "Parasaur",
+    "Pegomastax",
+    "Pelagornis",
+    "Phiomia",
+    "Phoenix",
+    "Piranha",
+    "Plesiosaur",
+    "Poison Wyvern",
+    "Polar Bear",
+    "Procoptodon",
+    "Pteranodon",
+    "Pulmonoscorpius",
+    "Purlovia",
+    "Pyromane",
+    "Quetzal",
+    "Raptor",
+    "Ravager",
+    "Rex",
+    "Rhyniognatha",
+    "Rhyniognatha Drone",
+    "Rock Drake",
+    "Rock Elemental",
+    "Roll Rat",
+    "Rubble Golem",
+    "Sabertooth",
+    "Sabertooth Salmon",
+    "Sarco",
+    "Seeker",
+    "Shastasaurus",
+    "Snow Owl",
+    "Spino",
+    "Stegosaurus",
+    "Tapejara",
+    "Terror Bird",
+    "Therizinosaur",
+    "Thorny Dragon",
+    "Thylacoleo",
+    "Titanoboa",
+    "Titanomyrma Drone",
+    "Titanosaur",
+    "Triceratops",
+    "Trilobite",
+    "Troodon",
+    "Tusoteuthis",
+    "Unicorn",
+    "Velonasaur",
+    "Woolly Rhino",
+    "Xiphactinus",
+    "Yeti",
+    "Yutyrannus"
+   ]
+  },
+  "lostcolony": {
+   "name": "Lost Colony",
+   "aliases": [
+    "colony",
+    "lc"
+   ],
+   "creatures": [
+    "Achatina",
+    "Acrocanthosaurus",
+    "Allosaurus",
+    "Ankylosaurus",
+    "Araneo",
+    "Argentavis",
+    "Arthropluera",
+    "Aureliax",
+    "Baryonyx",
+    "Beelzebufo",
+    "Bison",
+    "Brontosaurus",
+    "Carnotaurus",
+    "Castoroides",
+    "Cat",
+    "Ceratosaurus",
+    "Cerberax",
+    "Chalicotherium",
+    "Coelacanth",
+    "Compy",
+    "Cryolophosaurus",
+    "Daeodon",
+    "Deinotherium",
+    "Desmodus",
+    "Dilophosaur",
+    "Dimetrodon",
+    "Dimorphodon",
+    "Diplodocus",
+    "Dire Bear",
+    "Direwolf",
+    "Dodo",
+    "Doedicurus",
+    "Dreadmare",
+    "Dung Beetle",
+    "Elderclaw",
+    "Enigmasaur",
+    "Equus",
+    "Giant Queen Bee",
+    "Gigadesmodus",
+    "Gigantopithecus",
+    "Gigantoraptor",
+    "Gloon",
+    "Hyaenodon",
+    "Iguanodon",
+    "Kairuku",
+    "Kaprosuchus",
+    "Kentrosaurus",
+    "Lamprey",
+    "Leech",
+    "Lystrosaurus",
+    "Malwyn",
+    "Mammoth",
+    "Managarmr",
+    "Megalania",
+    "Megaloceros",
+    "Megalosaurus",
+    "Meganeura",
+    "Megaraptor",
+    "Megatherium",
+    "Mesopithecus",
+    "Microraptor",
+    "Moschops",
+    "Nameless",
+    "Neophyte",
+    "Onyc",
+    "Ossidon",
+    "Otter",
+    "Oviraptor",
+    "Ovis",
+    "Pachy",
+    "Pachyrhinosaurus",
+    "Paraceratherium",
+    "Parasaur",
+    "Pegomastax",
+    "Phiomia",
+    "Polar Bear",
+    "Procoptodon",
+    "Pteranodon",
+    "Pulmonoscorpius",
+    "Purlovia",
+    "Raptor",
+    "Reaper Queen",
+    "Rex",
+    "Rock Drake",
+    "Rock Elemental",
+    "Sabertooth",
+    "Sabertooth Salmon",
+    "Snow Owl",
+    "Solwyn",
+    "Spino",
+    "Stegosaurus",
+    "Succumbed Revenant Rex",
+    "Succumbed Revenant Therizinosaur",
+    "Terror Bird",
+    "Therizinosaur",
+    "Thylacoleo",
+    "Titanoboa",
+    "Titanomyrma Drone",
+    "Triceratops",
+    "Trilobite",
+    "Troodon",
+    "Veilwyn",
+    "Vulture",
+    "Woolly Rhino",
+    "Yi Ling",
+    "Yutyrannus"
+   ]
+  }
+ },
+ "creatures": {
+  "Acrocanthosaurus": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 4,
+   "damage": 4,
+   "speed": 3,
+   "note": "Big ASA predator, Rex-level fighter"
+  },
+  "Allosaurus": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 3,
+   "damage": 3,
+   "speed": 3,
+   "note": "Pack of 3 gets a damage and resistance bonus"
+  },
+  "Anglerfish": {
+   "habitat": [
+    "water"
+   ],
+   "tank": 2,
+   "damage": 2,
+   "speed": 3,
+   "note": "Lights up the deep ocean"
+  },
+  "Ankylosaurus": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 4,
+   "damage": 2,
+   "speed": 1,
+   "note": "Armored metal harvester"
+  },
+  "Archelon": {
+   "habitat": [
+    "water"
+   ],
+   "tank": 3,
+   "damage": 1,
+   "speed": 2,
+   "note": "ASA giant sea turtle, sturdy and slow"
+  },
+  "Argentavis": {
+   "habitat": [
+    "air"
+   ],
+   "tank": 3,
+   "damage": 2,
+   "speed": 3,
+   "note": "Carries dinos and players; strong early flyer"
+  },
+  "Baryonyx": {
+   "habitat": [
+    "land",
+    "water"
+   ],
+   "tank": 2,
+   "damage": 3,
+   "speed": 4,
+   "note": "Stuns fish and swims well; strong water fighter for its size"
+  },
+  "Basilisk": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 4,
+   "damage": 4,
+   "speed": 2,
+   "note": "Burrows, spits venom; tamed with fertilized Rock Drake eggs"
+  },
+  "Basilosaurus": {
+   "habitat": [
+    "water"
+   ],
+   "tank": 4,
+   "damage": 2,
+   "speed": 3,
+   "note": "Immune to jellyfish and eel shocks; insulates you"
+  },
+  "Beelzebufo": {
+   "habitat": [
+    "land",
+    "water"
+   ],
+   "tank": 1,
+   "damage": 1,
+   "speed": 3,
+   "note": "Frog: big jumps, eats bugs for cementing paste"
+  },
+  "Bison": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 3,
+   "damage": 3,
+   "speed": 3,
+   "note": "ASA herd bison: charge attack, gives milk"
+  },
+  "Brontosaurus": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 4,
+   "damage": 2,
+   "speed": 1,
+   "note": "Tail sweep, huge health, platform saddle"
+  },
+  "Carbonemys": {
+   "habitat": [
+    "land",
+    "water"
+   ],
+   "tank": 4,
+   "damage": 1,
+   "speed": 1,
+   "note": "Shell takes little damage; early tank, swims"
+  },
+  "Carcharodontosaurus": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 4,
+   "damage": 5,
+   "speed": 3,
+   "note": "Bloodlust: heals and grows stronger with every kill"
+  },
+  "Carnotaurus": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 2,
+   "damage": 3,
+   "speed": 4,
+   "note": "Quick mid-game fighter, cheap to tame"
+  },
+  "Ceratosaurus": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 3,
+   "damage": 4,
+   "speed": 3,
+   "note": "ASA mid-size predator with a strong bite"
+  },
+  "Chalicotherium": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 3,
+   "damage": 2,
+   "speed": 2,
+   "note": "Throws rocks, sturdy"
+  },
+  "Concavenator": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 2,
+   "damage": 3,
+   "speed": 4,
+   "note": "ASA quick mid-size predator"
+  },
+  "Cryolophosaurus": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 2,
+   "damage": 3,
+   "speed": 4,
+   "note": "ASA nimble mid-size predator"
+  },
+  "Daeodon": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 3,
+   "damage": 2,
+   "speed": 3,
+   "note": "Heals the dinos around it: put it behind your fighters"
+  },
+  "Deinonychus": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 2,
+   "damage": 3,
+   "speed": 5,
+   "note": "Latches onto big targets, climbs walls (egg tame)"
+  },
+  "Deinosuchus": {
+   "habitat": [
+    "land",
+    "water"
+   ],
+   "tank": 4,
+   "damage": 4,
+   "speed": 3,
+   "note": "ASA giant croc: death roll, drags prey into water"
+  },
+  "Deinotherium": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 4,
+   "damage": 3,
+   "speed": 2,
+   "note": "ASA giant elephant-like mammal, sturdy"
+  },
+  "Desmodus": {
+   "habitat": [
+    "air"
+   ],
+   "tank": 2,
+   "damage": 3,
+   "speed": 4,
+   "note": "Vampire bat: drains blood to heal"
+  },
+  "Diplocaulus": {
+   "habitat": [
+    "land",
+    "water"
+   ],
+   "tank": 1,
+   "damage": 1,
+   "speed": 2,
+   "note": "Oxygen bubble for divers"
+  },
+  "Dire Bear": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 3,
+   "damage": 3,
+   "speed": 3,
+   "note": "Solid early tank-fighter, harvests honey"
+  },
+  "Dire Polar Bear": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 3,
+   "damage": 3,
+   "speed": 3,
+   "note": "Bigger cold-biome Dire Bear"
+  },
+  "Direwolf": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 2,
+   "damage": 3,
+   "speed": 4,
+   "note": "Pack bonus, sniff finds hidden enemies"
+  },
+  "Doedicurus": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 5,
+   "damage": 1,
+   "speed": 1,
+   "note": "Rolls up for big damage reduction; stone harvester"
+  },
+  "Dreadmare": {
+   "habitat": [
+    "air"
+   ],
+   "tank": 3,
+   "damage": 4,
+   "speed": 4,
+   "note": "ASA dark-magic flyer"
+  },
+  "Dreadnoughtus": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 5,
+   "damage": 3,
+   "speed": 1,
+   "note": "ASA giant sauropod: enormous health, stomps, mobile base"
+  },
+  "Dunkleosteus": {
+   "habitat": [
+    "water"
+   ],
+   "tank": 5,
+   "damage": 3,
+   "speed": 1,
+   "note": "Armored, slow; mines metal and oil underwater"
+  },
+  "Electrophorus": {
+   "habitat": [
+    "water"
+   ],
+   "tank": 1,
+   "damage": 1,
+   "speed": 3,
+   "note": "Eel that stuns enemies (utility)"
+  },
+  "Equus": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 1,
+   "damage": 1,
+   "speed": 5,
+   "note": "Fast horse, lassos small creatures"
+  },
+  "Fasolasuchus": {
+   "habitat": [
+    "land",
+    "water"
+   ],
+   "tank": 3,
+   "damage": 4,
+   "speed": 3,
+   "note": "ASA giant ambush crocodile"
+  },
+  "Fire Wyvern": {
+   "habitat": [
+    "air"
+   ],
+   "tank": 3,
+   "damage": 4,
+   "speed": 4,
+   "note": "Fire breath (egg tame)"
+  },
+  "Gallimimus": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 1,
+   "damage": 1,
+   "speed": 5,
+   "note": "Very fast, carries 3 players"
+  },
+  "Giganotosaurus": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 4,
+   "damage": 5,
+   "speed": 3,
+   "note": "Highest damage in the game; rage makes it hard to control"
+  },
+  "Gigantopithecus": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 2,
+   "damage": 2,
+   "speed": 3,
+   "note": "Throws you up cliffs, carries a passenger"
+  },
+  "Gigantoraptor": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 3,
+   "damage": 3,
+   "speed": 4,
+   "note": "ASA: buffs nearby babies and allies, strong kicks"
+  },
+  "Griffin": {
+   "habitat": [
+    "air"
+   ],
+   "tank": 2,
+   "damage": 3,
+   "speed": 5,
+   "note": "Very fast flyer with a dive attack"
+  },
+  "Helicoprion": {
+   "habitat": [
+    "water"
+   ],
+   "tank": 2,
+   "damage": 4,
+   "speed": 4,
+   "note": "ASA shark with a buzz-saw jaw"
+  },
+  "Ice Wyvern": {
+   "habitat": [
+    "air"
+   ],
+   "tank": 3,
+   "damage": 4,
+   "speed": 4,
+   "note": "Frost breath slows targets (egg tame)"
+  },
+  "Ichthyosaurus": {
+   "habitat": [
+    "water"
+   ],
+   "tank": 1,
+   "damage": 1,
+   "speed": 5,
+   "note": "Fast dolphin, cheap travel"
+  },
+  "Iguanodon": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 2,
+   "damage": 2,
+   "speed": 4,
+   "note": "Runs fast on four legs, makes seed"
+  },
+  "Kaprosuchus": {
+   "habitat": [
+    "land",
+    "water"
+   ],
+   "tank": 2,
+   "damage": 3,
+   "speed": 3,
+   "note": "Pounces and grabs, jumps out of water"
+  },
+  "Karkinos": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 3,
+   "damage": 3,
+   "speed": 3,
+   "note": "Grabs and throws dinos with its claws"
+  },
+  "Kentrosaurus": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 3,
+   "damage": 4,
+   "speed": 2,
+   "note": "Spikes reflect melee damage; strong vs packs"
+  },
+  "Lightning Wyvern": {
+   "habitat": [
+    "air"
+   ],
+   "tank": 3,
+   "damage": 5,
+   "speed": 4,
+   "note": "Strongest wyvern breath (egg tame)"
+  },
+  "Lymantria": {
+   "habitat": [
+    "air"
+   ],
+   "tank": 2,
+   "damage": 2,
+   "speed": 3,
+   "note": "Moth: dust slows enemies, flies over traps"
+  },
+  "Mammoth": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 3,
+   "damage": 3,
+   "speed": 2,
+   "note": "Roar buffs the herd; wrecks wood and thatch"
+  },
+  "Managarmr": {
+   "habitat": [
+    "land",
+    "air"
+   ],
+   "tank": 2,
+   "damage": 4,
+   "speed": 5,
+   "note": "Frost breath, dashes and glides; extremely fast"
+  },
+  "Manta": {
+   "habitat": [
+    "water"
+   ],
+   "tank": 1,
+   "damage": 2,
+   "speed": 5,
+   "note": "Fastest water mount, paralyzing sting"
+  },
+  "Mantis": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 2,
+   "damage": 4,
+   "speed": 3,
+   "note": "Fights with equipped tools; good harvester"
+  },
+  "Megalania": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 2,
+   "damage": 3,
+   "speed": 3,
+   "note": "Climbs walls, venomous bite"
+  },
+  "Megaloceros": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 2,
+   "damage": 1,
+   "speed": 5,
+   "note": "Fast deer, can carry a passenger"
+  },
+  "Megalodon": {
+   "habitat": [
+    "water"
+   ],
+   "tank": 2,
+   "damage": 3,
+   "speed": 4,
+   "note": "Pack hunter, cheap to tame"
+  },
+  "Megalosaurus": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 3,
+   "damage": 4,
+   "speed": 3,
+   "note": "Night predator: strong at night, sleepy by day; carries prey"
+  },
+  "Megaraptor": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 2,
+   "damage": 4,
+   "speed": 5,
+   "note": "Very fast ambush predator, sprint jumps"
+  },
+  "Megatherium": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 4,
+   "damage": 4,
+   "speed": 2,
+   "note": "Huge damage boost vs insects (Broodmother); harvests chitin"
+  },
+  "Morellatops": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 2,
+   "damage": 1,
+   "speed": 3,
+   "note": "Desert camel: stores water"
+  },
+  "Mosasaurus": {
+   "habitat": [
+    "water"
+   ],
+   "tank": 5,
+   "damage": 4,
+   "speed": 3,
+   "note": "Ocean powerhouse with a platform saddle"
+  },
+  "Otter": {
+   "habitat": [
+    "land",
+    "water"
+   ],
+   "tank": 1,
+   "damage": 1,
+   "speed": 3,
+   "note": "Shoulder pet that fishes up pearls"
+  },
+  "Pachyrhinosaurus": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 3,
+   "damage": 2,
+   "speed": 3,
+   "note": "Calming/enraging scent to steer wild dinos"
+  },
+  "Paraceratherium": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 3,
+   "damage": 1,
+   "speed": 2,
+   "note": "Platform saddle, gentle giant"
+  },
+  "Pelagornis": {
+   "habitat": [
+    "air"
+   ],
+   "tank": 1,
+   "damage": 1,
+   "speed": 4,
+   "note": "Lands on water, fishes"
+  },
+  "Phoenix": {
+   "habitat": [
+    "air"
+   ],
+   "tank": 3,
+   "damage": 4,
+   "speed": 5,
+   "note": "Fire attacks, very fast; tamed with heat during superheat"
+  },
+  "Plesiosaur": {
+   "habitat": [
+    "water"
+   ],
+   "tank": 3,
+   "damage": 3,
+   "speed": 3,
+   "note": "Solid ocean all-rounder, platform saddle"
+  },
+  "Poison Wyvern": {
+   "habitat": [
+    "air"
+   ],
+   "tank": 3,
+   "damage": 3,
+   "speed": 4,
+   "note": "Poison spit that lingers (egg tame)"
+  },
+  "Procoptodon": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 2,
+   "damage": 2,
+   "speed": 4,
+   "note": "Kangaroo: big jumps, pouch for a baby or player"
+  },
+  "Pteranodon": {
+   "habitat": [
+    "air"
+   ],
+   "tank": 1,
+   "damage": 1,
+   "speed": 5,
+   "note": "Fastest early flyer, barrel roll"
+  },
+  "Pyromane": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 2,
+   "damage": 4,
+   "speed": 4,
+   "note": "ASA fire beast: burning attacks, nimble"
+  },
+  "Quetzal": {
+   "habitat": [
+    "air"
+   ],
+   "tank": 4,
+   "damage": 1,
+   "speed": 2,
+   "note": "Huge carry weight, platform saddle"
+  },
+  "Raptor": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 1,
+   "damage": 2,
+   "speed": 4,
+   "note": "Fast and cheap; pounce pins small targets"
+  },
+  "Ravager": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 2,
+   "damage": 3,
+   "speed": 4,
+   "note": "Rides zip lines, pack howl"
+  },
+  "Reaper King": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 4,
+   "damage": 5,
+   "speed": 3,
+   "note": "Top Aberration fighter; you get one by being impregnated"
+  },
+  "Rex": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 4,
+   "damage": 4,
+   "speed": 2,
+   "note": "Reliable all-rounder and the boss-fight standard; breed for stats"
+  },
+  "Rhyniognatha": {
+   "habitat": [
+    "air"
+   ],
+   "tank": 3,
+   "damage": 2,
+   "speed": 3,
+   "note": "ASA giant insect flyer: carries creatures, makes resin"
+  },
+  "Rock Drake": {
+   "habitat": [
+    "land",
+    "air"
+   ],
+   "tank": 2,
+   "damage": 3,
+   "speed": 5,
+   "note": "Glides, climbs walls, camouflage (egg tame)"
+  },
+  "Rock Elemental": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 5,
+   "damage": 3,
+   "speed": 1,
+   "note": "Rock Golem: huge health, immune to most damage types"
+  },
+  "Sabertooth": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 2,
+   "damage": 3,
+   "speed": 4,
+   "note": "Fast early mount, good with saddle armor"
+  },
+  "Sarco": {
+   "habitat": [
+    "land",
+    "water"
+   ],
+   "tank": 2,
+   "damage": 2,
+   "speed": 3,
+   "note": "Early crocodile, death roll"
+  },
+  "Shastasaurus": {
+   "habitat": [
+    "water"
+   ],
+   "tank": 4,
+   "damage": 3,
+   "speed": 3,
+   "note": "ASA giant ichthyosaur: huge, tanky ocean mount"
+  },
+  "Snow Owl": {
+   "habitat": [
+    "air"
+   ],
+   "tank": 3,
+   "damage": 3,
+   "speed": 4,
+   "note": "Heals dinos, freezes enemies, night vision"
+  },
+  "Spino": {
+   "habitat": [
+    "land",
+    "water"
+   ],
+   "tank": 3,
+   "damage": 4,
+   "speed": 3,
+   "note": "Gets faster and stronger in water; great swamp/river fighter"
+  },
+  "Stegosaurus": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 4,
+   "damage": 3,
+   "speed": 2,
+   "note": "Plate modes: defense, speed or damage"
+  },
+  "Tapejara": {
+   "habitat": [
+    "air"
+   ],
+   "tank": 2,
+   "damage": 2,
+   "speed": 4,
+   "note": "Carries 3 players, hovers, wall clings"
+  },
+  "Terror Bird": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 1,
+   "damage": 2,
+   "speed": 4,
+   "note": "Fast runner, glides"
+  },
+  "Therizinosaur": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 4,
+   "damage": 4,
+   "speed": 2,
+   "note": "Strong fighter and the best all-round harvester"
+  },
+  "Thorny Dragon": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 2,
+   "damage": 2,
+   "speed": 3,
+   "note": "Desert mount with a saddlebag"
+  },
+  "Thylacoleo": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 2,
+   "damage": 4,
+   "speed": 3,
+   "note": "Pounces and pins, climbs trees"
+  },
+  "Triceratops": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 3,
+   "damage": 2,
+   "speed": 2,
+   "note": "Cheap early tank, good berry harvester"
+  },
+  "Tusoteuthis": {
+   "habitat": [
+    "water"
+   ],
+   "tank": 4,
+   "damage": 4,
+   "speed": 3,
+   "note": "Squid: grabs and drains prey, ink cloud"
+  },
+  "Unicorn": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 1,
+   "damage": 1,
+   "speed": 5,
+   "note": "Rare white Equus, very fast"
+  },
+  "Velonasaur": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 2,
+   "damage": 4,
+   "speed": 3,
+   "note": "Spike barrage turret mode; great base defense"
+  },
+  "Woolly Rhino": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 3,
+   "damage": 4,
+   "speed": 4,
+   "note": "Charge hits very hard; fast early-game fighter"
+  },
+  "Xiphactinus": {
+   "habitat": [
+    "water"
+   ],
+   "tank": 2,
+   "damage": 3,
+   "speed": 5,
+   "note": "ASA fast predatory fish"
+  },
+  "Yutyrannus": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 3,
+   "damage": 3,
+   "speed": 3,
+   "note": "Courage roar buffs your dinos, fear roar scares wild ones"
+  },
+  "Aberrant Anglerfish": {
+   "habitat": [
+    "water"
+   ],
+   "tank": 2,
+   "damage": 2,
+   "speed": 3,
+   "note": "Glowing Aberration variant of the Anglerfish. Lights up the deep ocean",
+   "variant_of": "Anglerfish"
+  },
+  "Aberrant Ankylosaurus": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 4,
+   "damage": 2,
+   "speed": 1,
+   "note": "Glowing Aberration variant of the Ankylosaurus. Armored metal harvester",
+   "variant_of": "Ankylosaurus"
+  },
+  "Aberrant Baryonyx": {
+   "habitat": [
+    "land",
+    "water"
+   ],
+   "tank": 2,
+   "damage": 3,
+   "speed": 4,
+   "note": "Glowing Aberration variant of the Baryonyx. Stuns fish and swims well; strong water fighter for its size",
+   "variant_of": "Baryonyx"
+  },
+  "Aberrant Beelzebufo": {
+   "habitat": [
+    "land",
+    "water"
+   ],
+   "tank": 1,
+   "damage": 1,
+   "speed": 3,
+   "note": "Glowing Aberration variant of the Beelzebufo. Frog: big jumps, eats bugs for cementing paste",
+   "variant_of": "Beelzebufo"
+  },
+  "Aberrant Carbonemys": {
+   "habitat": [
+    "land",
+    "water"
+   ],
+   "tank": 4,
+   "damage": 1,
+   "speed": 1,
+   "note": "Glowing Aberration variant of the Carbonemys. Shell takes little damage; early tank, swims",
+   "variant_of": "Carbonemys"
+  },
+  "Aberrant Carnotaurus": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 2,
+   "damage": 3,
+   "speed": 4,
+   "note": "Glowing Aberration variant of the Carnotaurus. Quick mid-game fighter, cheap to tame",
+   "variant_of": "Carnotaurus"
+  },
+  "Aberrant Concavenator": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 2,
+   "damage": 3,
+   "speed": 4,
+   "note": "Glowing Aberration variant of the Concavenator. ASA quick mid-size predator",
+   "variant_of": "Concavenator"
+  },
+  "Aberrant Diplocaulus": {
+   "habitat": [
+    "land",
+    "water"
+   ],
+   "tank": 1,
+   "damage": 1,
+   "speed": 2,
+   "note": "Glowing Aberration variant of the Diplocaulus. Oxygen bubble for divers",
+   "variant_of": "Diplocaulus"
+  },
+  "Aberrant Dire Bear": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 3,
+   "damage": 3,
+   "speed": 3,
+   "note": "Glowing Aberration variant of the Dire Bear. Solid early tank-fighter, harvests honey",
+   "variant_of": "Dire Bear"
+  },
+  "Aberrant Doedicurus": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 5,
+   "damage": 1,
+   "speed": 1,
+   "note": "Glowing Aberration variant of the Doedicurus. Rolls up for big damage reduction; stone harvester",
+   "variant_of": "Doedicurus"
+  },
+  "Aberrant Electrophorus": {
+   "habitat": [
+    "water"
+   ],
+   "tank": 1,
+   "damage": 1,
+   "speed": 3,
+   "note": "Glowing Aberration variant of the Electrophorus. Eel that stuns enemies (utility)",
+   "variant_of": "Electrophorus"
+  },
+  "Aberrant Equus": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 1,
+   "damage": 1,
+   "speed": 5,
+   "note": "Glowing Aberration variant of the Equus. Fast horse, lassos small creatures",
+   "variant_of": "Equus"
+  },
+  "Aberrant Fasolasuchus": {
+   "habitat": [
+    "land",
+    "water"
+   ],
+   "tank": 3,
+   "damage": 4,
+   "speed": 3,
+   "note": "Glowing Aberration variant of the Fasolasuchus. ASA giant ambush crocodile",
+   "variant_of": "Fasolasuchus"
+  },
+  "Aberrant Gigantopithecus": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 2,
+   "damage": 2,
+   "speed": 3,
+   "note": "Glowing Aberration variant of the Gigantopithecus. Throws you up cliffs, carries a passenger",
+   "variant_of": "Gigantopithecus"
+  },
+  "Aberrant Gigantoraptor": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 3,
+   "damage": 3,
+   "speed": 4,
+   "note": "Glowing Aberration variant of the Gigantoraptor. ASA: buffs nearby babies and allies, strong kicks",
+   "variant_of": "Gigantoraptor"
+  },
+  "Aberrant Iguanodon": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 2,
+   "damage": 2,
+   "speed": 4,
+   "note": "Glowing Aberration variant of the Iguanodon. Runs fast on four legs, makes seed",
+   "variant_of": "Iguanodon"
+  },
+  "Aberrant Manta": {
+   "habitat": [
+    "water"
+   ],
+   "tank": 1,
+   "damage": 2,
+   "speed": 5,
+   "note": "Glowing Aberration variant of the Manta. Fastest water mount, paralyzing sting",
+   "variant_of": "Manta"
+  },
+  "Aberrant Megalania": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 2,
+   "damage": 3,
+   "speed": 3,
+   "note": "Glowing Aberration variant of the Megalania. Climbs walls, venomous bite",
+   "variant_of": "Megalania"
+  },
+  "Aberrant Megalosaurus": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 3,
+   "damage": 4,
+   "speed": 3,
+   "note": "Glowing Aberration variant of the Megalosaurus. Night predator: strong at night, sleepy by day; carries prey",
+   "variant_of": "Megalosaurus"
+  },
+  "Aberrant Otter": {
+   "habitat": [
+    "land",
+    "water"
+   ],
+   "tank": 1,
+   "damage": 1,
+   "speed": 3,
+   "note": "Glowing Aberration variant of the Otter. Shoulder pet that fishes up pearls",
+   "variant_of": "Otter"
+  },
+  "Aberrant Paraceratherium": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 3,
+   "damage": 1,
+   "speed": 2,
+   "note": "Glowing Aberration variant of the Paraceratherium. Platform saddle, gentle giant",
+   "variant_of": "Paraceratherium"
+  },
+  "Aberrant Raptor": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 1,
+   "damage": 2,
+   "speed": 4,
+   "note": "Glowing Aberration variant of the Raptor. Fast and cheap; pounce pins small targets",
+   "variant_of": "Raptor"
+  },
+  "Aberrant Sarco": {
+   "habitat": [
+    "land",
+    "water"
+   ],
+   "tank": 2,
+   "damage": 2,
+   "speed": 3,
+   "note": "Glowing Aberration variant of the Sarco. Early crocodile, death roll",
+   "variant_of": "Sarco"
+  },
+  "Aberrant Spino": {
+   "habitat": [
+    "land",
+    "water"
+   ],
+   "tank": 3,
+   "damage": 4,
+   "speed": 3,
+   "note": "Glowing Aberration variant of the Spino. Gets faster and stronger in water; great swamp/river fighter",
+   "variant_of": "Spino"
+  },
+  "Aberrant Stegosaurus": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 4,
+   "damage": 3,
+   "speed": 2,
+   "note": "Glowing Aberration variant of the Stegosaurus. Plate modes: defense, speed or damage",
+   "variant_of": "Stegosaurus"
+  },
+  "Aberrant Triceratops": {
+   "habitat": [
+    "land"
+   ],
+   "tank": 3,
+   "damage": 2,
+   "speed": 2,
+   "note": "Glowing Aberration variant of the Triceratops. Cheap early tank, good berry harvester",
+   "variant_of": "Triceratops"
+  }
+ }
+}
