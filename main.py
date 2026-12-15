@@ -128,12 +128,13 @@ class ArkBot(discord.Client):
         is_dm = interaction.guild is None
         ctx = Context(user_id=str(interaction.user.id), user_name=interaction.user.display_name,
                       channel_id=None if is_dm else interaction.channel_id, source="discord")
+        # Acknowledge on the clicked message itself (a "deferred update"), then post the result as a
+        # follow-up. Answering a click with a new message instead leaves the clicked message's buttons
+        # disabled in the Discord client until the chat is reopened.
+        await interaction.response.defer()
         replies = run_command(custom_id[4:].lstrip(PREFIX), ctx)
-        for i, reply in enumerate(replies):
-            if i == 0:
-                await interaction.response.send_message(**send_kwargs(reply))
-            else:
-                await interaction.followup.send(**send_kwargs(reply))
+        for reply in replies:
+            await interaction.followup.send(**send_kwargs(reply))
 
     # ---------------- reminders ----------------
 
