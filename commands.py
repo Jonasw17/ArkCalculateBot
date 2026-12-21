@@ -5,7 +5,9 @@ Every command, shared by Discord (main.py) and the Bot Hub page (hub_bridge.py).
 Commands.handle(query, ctx) takes the text without the "!" and returns a list of Reply.
 """
 
+import json
 import logging
+from pathlib import Path
 
 import roles as role_data
 import taming
@@ -19,6 +21,7 @@ from timers import TimerStore, label
 log = logging.getLogger("Commands")
 
 P = PREFIX
+LEVELING_FILE = Path(__file__).resolve().parent / "data" / "leveling.json"
 EGG_WORDS = {"egg", "laid", "pregnant", "mated", "start"}
 BORN_WORDS = {"born", "baby", "hatched"}
 INI_HINT = ("Singleplayer ini files are in `steamapps\\common\\ARK Survival Ascended\\ShooterGame\\Saved\\"
@@ -32,7 +35,8 @@ COMMANDS = [
     ("Taming", "tame", "<dino> [level] [food]", "Food, time, effectiveness and narcotics (level 150 if left out)"),
     ("Find", "best", "<tank|damage|fast> [land|air|water] [map]",
      "Good creatures for a job, e.g. `!tank land ragnarok`, `!water fast damage`"),
-    ("Find", "map", "[name | off]", "The map `!best` uses when you don't type one"),
+    ("Find", "map", "[name | off]", "The map `!best` and `!xp` use when you don't type one"),
+    ("Find", "xp", "[map]", "Fast ways to level up, e.g. `!xp ragnarok`"),
     ("Timers", "timer", "<2h30m> [text]", "A plain reminder"),
     ("Timers", "timers", "", "Everything that is running"),
     ("Timers", "cancel", "<#>", "Stop a breeding job or timer"),
@@ -95,6 +99,7 @@ class Commands:
         self.dinos = dinos
         self.timers = timers
         self.roles = roles or role_data.RoleData()
+        self.leveling: dict = json.loads(LEVELING_FILE.read_text(encoding="utf-8"))
         self.reminder_channel_id = reminder_channel_id   # REMINDER_CHANNEL_ID: every reminder goes here
 
     # ---------------- routing ----------------
@@ -117,6 +122,8 @@ class Commands:
             "dinos": self.cmd_dinos, "dino": self.cmd_dinos,
             "best": self.cmd_best, "find": self.cmd_best, "recommend": self.cmd_best,
             "map": self.cmd_map, "maps": self.cmd_map,
+            "xp": self.cmd_xp, "exp": self.cmd_xp, "level": self.cmd_xp, "levels": self.cmd_xp,
+            "leveling": self.cmd_xp, "levelup": self.cmd_xp,
         }.get(cmd)
         if handler is None and (cmd in role_data.ROLE_WORDS or cmd in role_data.HABITAT_WORDS
                                 or cmd in role_data.AMPHIBIOUS_WORDS):
@@ -132,7 +139,7 @@ class Commands:
             return [f"{P}{name} " for _, name, _, _ in COMMANDS if name.startswith(body.lower())][:15]
         cmd, rest = body.split(" ", 1)
         cmd = cmd.lower()
-        if cmd == "map" or cmd in role_data.ROLE_WORDS or cmd in role_data.HABITAT_WORDS or cmd == "best":
+        if cmd in ("map", "xp") or cmd in role_data.ROLE_WORDS or cmd in role_data.HABITAT_WORDS or cmd == "best":
             last = rest.split(" ")[-1].lower()
             head = rest[:len(rest) - len(last)]
             if len(last) < 1:
@@ -505,6 +512,25 @@ class Commands:
         self.settings.set_map(key)
         return [text(f"Map set to **{self.roles.map_name(key)}** for profile `{self.settings.active}`. "
                      f"`{P}tank land` now only lists creatures found there.")]
+
+    def cmd_xp(self, args: str, ctx: Context) -> list[Reply]:
+        arg = args.strip()
+        key = self.roles.map_key(arg) if arg else self.settings.profile.get("map")
+        if arg and not key:
+            return [text(f"Unknown map `{arg}`. Maps: {self._map_list()}")]
+        tips = self.leveling["maps"].get(key) if key in self.roles.maps else None
+        lines = []
+        if tips:
+            lines += [f"**On {self.roles.map_name(key)}**", *(f"• {tip}" for tip in tips), ""]
+        lines += ["**On every map**", *(f"• {tip}" for tip in self.leveling["general"])]
+        footer = "XP is before your server's XP multiplier. From ark.wiki.gg (Leveling, Experience pages)."
+        if not tips:
+            lines += ["", f"Add a map for its best spots: `{P}xp ragnarok`. Maps: {self._map_list()}"]
+        elif not arg:
+            footer += f" Map from your profile ({P}map to change)."
+        title = f"Leveling up · {self.roles.map_name(key)}" if tips else "Leveling up"
+        return [Reply(embed={"title": title, "description": "\n".join(lines)[:4096], "color": COLOR,
+                             "footer": {"text": footer}})]
 
     def cmd_best(self, args: str, ctx: Context) -> list[Reply]:
         q = self.roles.parse(args)

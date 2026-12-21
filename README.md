@@ -23,7 +23,8 @@ or a baby is born.
 | `!tank land ragnarok` | Best tanks that walk and spawn on Ragnarok, with 1–5 ratings and tame / breed buttons |
 | `!air damage ragnarok` | Flyers with the most damage. Words go in any order |
 | `!water fast damage` | Speed first, then damage (the first role weighs most). `amphibious` also works |
-| `!map ragnarok` | Default map for the profile, so `!tank land` is enough. `!map off` clears it |
+| `!map ragnarok` | Default map for the profile, so `!tank land` and `!xp` are enough. `!map off` clears it |
+| `!xp ragnarok` | Fast ways to level up on that map (Swamp Cave, Deathworms, Titanosaur …) plus tips for every map |
 | `!timer 2h30m Gen fuel` | A plain reminder (45m, 1d4h, 1:30 also work) |
 | `!timers` / `!cancel 3` | What's running / stop one |
 | `!settings` | Show the multipliers. **Attach Game.ini and GameUserSettings.ini** to import them |
@@ -92,6 +93,11 @@ Which creature is good at what (`!best`, `!tank`, `!air` …) comes from `data/r
   Aberrant creatures use the normal creature's rating and only show up on maps where the normal one doesn't spawn
 - `creatures`: tank / damage / speed from 1 to 5 plus a one-line note. These are rough PvE judgments meant as a
   shortlist. Edit them if you disagree. Creatures without a rating (Dodo, bugs, …) are skipped
+
+Leveling tips (`!xp`) come from `data/leveling.json`, also written by hand: base XP numbers from the
+[Leveling](https://ark.wiki.gg/wiki/Leveling) and [Experience](https://ark.wiki.gg/wiki/Experience) pages on
+ark.wiki.gg (December 2026). Where the wiki has no route for a map, the tips name the high-XP creatures that spawn
+there (from `roles.json`). Its map keys match `roles.json`.
 
 Update the creature data after big ARK updates:
 

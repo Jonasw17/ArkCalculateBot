@@ -1,0 +1,54 @@
+{
+ "_about": "Hand-written. Ways to level up fast per ASA map for !xp. XP numbers are base values before the server's XP multiplier, from ark.wiki.gg's Leveling and Experience pages (December 2026). Map keys match roles.json. Where a page gives no route for a map, the tips come from which high-XP creatures spawn there (roles.json).",
+ "sources": ["https://ark.wiki.gg/wiki/Leveling", "https://ark.wiki.gg/wiki/Experience"],
+ "general": [
+  "📜 **Explorer Notes first**: each gives a 2x or 4x XP boost for a few minutes; different note types stack up to 8x. Collect, then do your big kill or craft",
+  "🍼 **Breed and kill babies**: a baby gives the same XP as an adult. Carcharodontosaurus babies give the most of any breedable creature (**3,000 XP**)",
+  "🔨 **Craft big recipes**: Titanosaur / Bronto Platform Saddle **1,848**, Carcharo Saddle **1,200**, Catapult Turret **836**. Cooking Pots give a lot for their cost",
+  "👥 **Stay near your tribe**: tribemates within 100 m get 50% of your XP",
+  "🚫 Killing tamed creatures gives no XP in ASA"
+ ],
+ "maps": {
+  "island": [
+   "🕳️ **Swamp Cave**: about **70,000 XP** a run (about 560,000 with both note boosts). Bring a level 100+ Megatherium and a cryopod for the tight spots",
+   "🦕 **Titanosaur** with Thylacoleo bleed: **80,000–112,000 XP** a kill",
+   "☠️ **Dead Island**: lots of Carnos, Raptors, Sabertooths and Argentavis, sometimes Alphas"
+  ],
+  "center": [
+   "🦕 **Titanosaur** with Thylacoleo bleed: **80,000–112,000 XP** a kill",
+   "🍼 Giganotosaurus and Carcharodontosaurus spawn here: tame a pair and breed babies to kill"
+  ],
+  "scorched": [
+   "🪱 **Deathworms**: **12,000 XP** base each, Alpha Deathworm **60,000**",
+   "🐉 **Wyverns**: trap one (metal trap for Alphas) and kill it by hand, the usual fast route here",
+   "🦕 Titanosaur also spawns: **80,000–112,000 XP** with Thylacoleo bleed"
+  ],
+  "aberration": [
+   "💀 Strong wild targets: Reaper King, Rock Drakes, Karkinos and Basilisks",
+   "📜 No XP route on the wiki for this map: get your Explorer Note boost, then hunt the big ones"
+  ],
+  "extinction": [
+   "📜 **Explorer Note run** here first (the wiki suggests doing it before the Island)",
+   "😡 **Enraged Rex and Enraged Trike** give 3x more XP since patch 59.5",
+   "🦖 Corrupted creatures and Titans, plus Giga and Carcharo to breed"
+  ],
+  "ragnarok": [
+   "🪱 **Deathworms** in the desert: **12,000 XP** base, Alpha **60,000**. The best repeatable source here",
+   "🦕 **Titanosaur**: **80,000–112,000 XP** with Thylacoleo bleed",
+   "🐉 All four wyvern types spawn; Giga and Carcharo to breed"
+  ],
+  "valguero": [
+   "🐉 Wyverns, Rock Drakes and Deinonychus: no Titanosaur or Deathworms here",
+   "🍼 Giganotosaurus and Carcharodontosaurus spawn: breed babies to kill"
+  ],
+  "astraeos": [
+   "🦕 **Titanosaur** (80,000–112,000 XP with Thylacoleo bleed) and **Deathworms** (12,000 XP, Alpha 60,000) both spawn",
+   "🐉 Wyverns and Rock Drakes; Giga and Carcharo to breed",
+   "🐙 Both Alpha Krakens give **+15 levels** to your level cap"
+  ],
+  "lostcolony": [
+   "🐉 Fewest big-XP spawns: Rock Drakes and Managarmr are the strong targets",
+   "👑 The **Alpha Lost King** gives **+15 levels** to your level cap"
+  ]
+ }
+}

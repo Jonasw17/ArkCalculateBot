@@ -103,3 +103,20 @@ def test_buttons_and_suggest(bot):
     assert reply.buttons and all(cmd.startswith(("!tame ", "!breed ")) for _, cmd in reply.buttons)
     assert "!tank land ragnarok" in bot.suggest("!tank land rag")
     assert "!map valguero" in bot.suggest("!map v")
+
+
+def test_xp_tips_for_every_map(bot, roles):
+    assert set(bot.leveling["maps"]) == set(roles.maps)
+    reply = bot.handle("xp ragnarok", CTX)[0]
+    assert reply.embed["title"] == "Leveling up · Ragnarok"
+    assert "Deathworms" in reply.embed["description"] and "On every map" in reply.embed["description"]
+    assert bot.handle("level the island", CTX)[0].embed["title"] == "Leveling up · The Island"
+
+
+def test_xp_uses_profile_map(bot):
+    assert bot.handle("xp", CTX)[0].embed["title"] == "Leveling up"
+    bot.handle("map scorched", CTX)
+    reply = bot.handle("xp", CTX)[0]
+    assert reply.embed["title"] == "Leveling up · Scorched Earth" and "from your profile" in reply.embed["footer"]["text"]
+    assert "Unknown map" in bot.handle("xp narnia", CTX)[0].text
+    assert "!xp ragnarok" in bot.suggest("!xp rag")
