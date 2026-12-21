@@ -105,3 +105,16 @@ def test_tame_errors(bot):
 
 def test_tame_suggest(bot):
     assert "!tame Quetzal" in bot.suggest("!tame quet")
+
+
+def test_knockout_head_hits(dinos):
+    ptera = taming.compute("Pteranodon", dinos.get("Pteranodon"), dinos.default_food, 140, ONE_X, [])
+    assert ptera.headshot == 3
+    assert ("Tranq arrows (crossbow)", 8, 3) in ptera.knockout()
+    trike = taming.compute("Triceratops", dinos.get("Triceratops"), dinos.default_food, 140, ONE_X, [])
+    assert all(head is None for _, _, head in trike.knockout())
+
+
+def test_tame_shows_head_hits(bot):
+    assert "8 / 3 tranq arrows (crossbow)" in run(bot, "tame pteranodon 140")[0].embed["description"]
+    assert "Aim for the body" in run(bot, "tame trike 140")[0].embed["description"]

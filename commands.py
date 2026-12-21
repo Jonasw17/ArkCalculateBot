@@ -593,9 +593,17 @@ class Commands:
             return ["❓ Special tame (not by knocking out or hand-feeding): check the wiki for how."]
         lines = [f"💤 Knock it out, then feed it. It stays down **{fmt_duration(info.wakes_up_after)}** "
                  f"without narcotics."]
-        ko = " · ".join(f"{n} {w.lower()}" for w, n in info.knockout())
-        if ko:
+        knockout = info.knockout()
+        if not knockout:
+            return lines
+        if info.headshot > 1:
+            ko = " · ".join(f"{body} / {head} {w.lower()}" for w, body, head in knockout)
+            lines.append(f"🎯 Knock out, body / head hits (head ×{info.headshot:g}): {ko}")
+        else:
+            ko = " · ".join(f"{body} {w.lower()}" for w, body, _ in knockout)
             lines.append(f"🎯 Knock out (body hits): {ko}")
+            if info.headshot < 1:
+                lines.append(f"🛡️ Aim for the body: its head only takes ×{info.headshot:g}.")
         return lines
 
     def _tame_overview(self, name: str, info: "taming.TamingInfo", args_level: int) -> Reply:

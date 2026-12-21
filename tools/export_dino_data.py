@@ -7,7 +7,7 @@ https://github.com/cadon/ARKStatsExtractor).
 ASB keeps the base species in values.json and the ARK: Survival Ascended species and
 overrides in ASA-values.json. This script merges the two (ASA wins on the same blueprint),
 picks one entry per creature name and keeps the breeding and taming numbers, the torpor stat,
-and the taming food data from tamingFoodData.json.
+the headshot multiplier (from boneDamageAdjusters) and the taming food data from tamingFoodData.json.
 
     python tools/export_dino_data.py                  # download the latest files
     python tools/export_dino_data.py --from <folder>  # use the three files from a folder
@@ -33,6 +33,13 @@ TAMING_KEYS = ("nonViolent", "violent", "tamingIneffectiveness", "affinityNeeded
                "torporDepletionPS0", "foodConsumptionBase", "foodConsumptionMult", "babyFoodConsumptionMult",
                "wakeAffinityMult", "wakeFoodDeplMult")
 TORPIDITY = 2   # index in fullStatsRaw; each stat is [base, increase per wild level, ...]
+
+
+def headshot(entry: dict) -> float | None:
+    """Damage (and torpor) multiplier for a head hit: the highest of the bones named like 'head'
+    (c_head, Head, Cnt_Head_JNT_SKL, Head_Top_Jnt ...). None when the creature lists none."""
+    heads = [v for bone, v in (entry.get("boneDamageAdjusters") or {}).items() if "head" in bone.lower()]
+    return max(heads) if heads else None
 
 
 def load(name: str, folder: Path | None) -> dict:
@@ -88,6 +95,8 @@ def main() -> int:
             stats = entry.get("fullStatsRaw") or []
             if len(stats) > TORPIDITY and stats[TORPIDITY]:
                 out["torpor"] = stats[TORPIDITY][:2]
+                if headshot(entry) is not None:
+                    out["headshot"] = headshot(entry)
         if out:
             dinos[name] = out
 

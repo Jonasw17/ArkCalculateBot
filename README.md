@@ -18,7 +18,7 @@ or a baby is born.
 | `!breed rex born Bob` | Same, starting from a baby born now |
 | `!cuddled [#]` | You just cuddled: the next cuddle reminder moves to one interval from now. Also a button on each reminder |
 | `!mating rex [start]` | Female mating cooldown; `start` reminds you when it's over |
-| `!tame rex 150` | Every food it eats: amount, time, taming effectiveness and narcotics, plus how many tranqs knock it out |
+| `!tame rex 150` | Every food it eats: amount, time, taming effectiveness and narcotics, plus how many tranqs knock it out (body and head hits) |
 | `!tame rex 150 mutton` | One food in detail: bonus levels, narcoberries / narcotics / bio toxins to keep it down, and a timer button |
 | `!tank land ragnarok` | Best tanks that walk and spawn on Ragnarok, with 1–5 ratings and tame / breed buttons |
 | `!air damage ragnarok` | Flyers with the most damage. Words go in any order |
@@ -79,7 +79,9 @@ Taming (`taming.py`, from ASB's `Taming.cs`):
   Damage while taming isn't counted
 - narcotics = torpor it loses while eating (drain grows with level, × `WildDinoTorporDrainMultiplier`)
   minus the torpor it has, per item
-- knockout = torpor / torpor per body hit (no head shot or bone damage bonus)
+- knockout = torpor / torpor per hit, with a 100% damage weapon. Head hits use the creature's head
+  multiplier from ASB's `boneDamageAdjusters` (Pteranodon ×3, Rex ×1.5, Triceratops ×0.15). Other bones
+  (jaw, neck) and weapon quality aren't counted
 
 If the game shows different times (a mod, or a game update), use `!calibrate`.
 

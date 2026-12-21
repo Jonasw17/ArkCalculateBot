@@ -14,6 +14,7 @@ Formulas follow ARK Smart Breeding (Taming.cs):
 - torpor               = base x (1 + increase per level x (level - 1)); drain per second grows with level
 - narcotics            = torpor drained while it eats, minus the torpor it has, per item
                          (narcoberry 7.5 over 3s, ascerbic mushroom 25 over 3s, narcotic 40 over 8s, bio toxin 80 over 16s)
+- knockout             = torpor / torpor per hit; a head hit does torpor x the creature's head bone multiplier
 """
 
 import math
@@ -23,7 +24,7 @@ from dataclasses import dataclass, field
 BUILT_IN_TAMING_MULTIPLIER = 4
 # (name, torpor, seconds it takes to apply)
 TORPOR_ITEMS = (("Narcoberries", 7.5, 3), ("Ascerbic Mushrooms", 25, 3), ("Narcotics", 40, 8), ("Bio Toxins", 80, 16))
-# (weapon, torpor per body hit) from ASB's knockout info, without bone damage adjusters
+# (weapon, torpor per body hit) from ASB's knockout info, for a 100% damage weapon
 KNOCKOUT = (("Tranq arrows (bow)", 90), ("Tranq arrows (crossbow)", 157.5),
             ("Tranq darts", 221), ("Shocking tranq darts", 442))
 SHORT_WORDS = (("Exceptional", "Exc"), ("Extraordinary", "Extra"), ("Augmented", "Aug."), ("Superior", "Sup"),
@@ -70,16 +71,20 @@ class TamingInfo:
     total_torpor: float
     torpor_drain: float       # per second
     results: list[FoodResult]
+    headshot: float = 1.0     # torpor multiplier for a head hit (ASB boneDamageAdjusters); 1 when unknown
 
     @property
     def wakes_up_after(self) -> float:
         """Seconds a knocked-out creature stays down without narcotics."""
         return self.total_torpor / self.torpor_drain if self.torpor_drain else 0
 
-    def knockout(self) -> list[tuple[str, int]]:
+    def knockout(self) -> list[tuple[str, int, int | None]]:
+        """(weapon, body hits, head hits); head hits is None when the head takes no extra torpor."""
         if not self.violent or not self.total_torpor:
             return []
-        return [(weapon, math.ceil(self.total_torpor / torpor)) for weapon, torpor in KNOCKOUT]
+        return [(weapon, math.ceil(self.total_torpor / torpor),
+                 math.ceil(self.total_torpor / (torpor * self.headshot)) if self.headshot > 1 else None)
+                for weapon, torpor in KNOCKOUT]
 
 
 def group_label(names: list[str]) -> str:
@@ -170,6 +175,7 @@ def compute(name: str, dino: dict, default_food: dict, level: int, m: dict[str, 
         total_torpor=total_torpor(torpor, level) if torpor and not passive else 0.0,
         torpor_drain=drain,
         results=[tame_with(name, taming, torpor, level, food, m) for food in foods],
+        headshot=dino.get("headshot") or 1.0,
     )
 
 
