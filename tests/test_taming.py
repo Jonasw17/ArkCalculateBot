@@ -118,3 +118,16 @@ def test_knockout_head_hits(dinos):
 def test_tame_shows_head_hits(bot):
     assert "8 / 3 tranq arrows (crossbow)" in run(bot, "tame pteranodon 140")[0].embed["description"]
     assert "Aim for the body" in run(bot, "tame trike 140")[0].embed["description"]
+
+
+def test_tame_creature_without_food_data(bot):
+    reply = run(bot, "tame deinotherium")[0]
+    assert reply.embed["title"] == "Deinotherium: taming"
+    assert "Passive tame" in reply.embed["description"] and "No food numbers" in reply.embed["description"]
+    # an exact name wins over a close typo match that has food data (Deinonychus)
+    assert run(bot, "tame deinosuchus")[0].embed["title"] == "Deinosuchus: taming"
+    carcha = run(bot, "tame carcha 150")[0].embed
+    assert carcha["title"] == "Carcharodontosaurus level 150: taming" and "Knock out" in carcha["description"]
+    assert run(bot, "tame deinonychus")[0].embed["title"] == "Deinonychus: taming"
+    assert ("Deinotherium", "!tame Deinotherium") in run(bot, "tame dein")[0].buttons
+    assert "I don't know a creature" in run(bot, "tame qwertyzzz")[0].text

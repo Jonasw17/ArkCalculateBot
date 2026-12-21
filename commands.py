@@ -568,11 +568,18 @@ class Commands:
             elif found and not self.dinos.is_exact(query):
                 query, food_query = found[-1][:2]   # longest creature name; the rest is a food it doesn't eat
         name, error = self._find(query, "tame", need="taming")
-        if not name:
-            return error
         level = level or DEFAULT_LEVEL
         if not 1 <= level <= 1000:
             return [text("The level must be between 1 and 1000.")]
+        # a creature we know but without food data: new ASA creatures, egg-only tames, bosses
+        known, others = self.dinos.find(query) if query else (None, [])
+        if known and known != name and self._without_food(known) and (not name or self.dinos.is_exact(query)):
+            return [self._tame_no_food(known, level)]
+        if not name:
+            others = [n for n in others if "taming" in self.dinos.get(n)]
+            if others and not self.dinos.find(query, need="taming")[1]:
+                return [text("Did you mean one of these?", *[(n, f"{P}tame {n}") for n in others[:5]])]
+            return error
         dino = self.dinos.get(name)
         foods = taming.foods_for(dino["taming"], self.dinos.default_food)
         if food_query:
@@ -585,6 +592,28 @@ class Commands:
         if food_query:
             return [self._tame_detail(name, info, info.results[0])]
         return [self._tame_overview(name, info, args_level=level)]
+
+    def _without_food(self, name: str) -> bool:
+        t = self.dinos.get(name).get("taming")
+        return t is not None and not t.get("eats")
+
+    def _tame_no_food(self, name: str, level: int) -> Reply:
+        info = taming.compute(name, self.dinos.get(name), self.dinos.default_food, level,
+                              self.settings.effective(), foods=[])
+        wiki = "https://ark.wiki.gg/wiki/" + name.replace(" ", "_")
+        if info.passive or info.violent:
+            lines = [self._profile_line(), *self._tame_method(info),
+                     f"🍖 No food numbers for it yet: ARK Smart Breeding and the wiki's taming calculator don't "
+                     f"list its food values, so I can't work out how much it eats or how long it takes. "
+                     f"See the [wiki page]({wiki}) for what it eats."]
+        else:
+            lines = [f"❓ It isn't tamed by knocking it out or by feeding it: some creatures are raised from an "
+                     f"egg or tamed another way, and some can't be tamed. See the [wiki page]({wiki})."]
+        return Reply(embed={
+            "title": f"{name} level {level}: taming" if info.violent else f"{name}: taming",
+            "color": COLOR,
+            "description": "\n".join(lines),
+        })
 
     def _tame_method(self, info: "taming.TamingInfo") -> list[str]:
         if info.passive:
