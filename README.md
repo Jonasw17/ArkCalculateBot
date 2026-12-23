@@ -5,9 +5,9 @@ settings, imprint (cuddle) reminders that ping you when the baby needs you, tami
 narcotics, mating cooldowns, plain timers, and "which creature is good at this on my map".
 It also works on the Bot Hub web page.
 
-Made for singleplayer and small unofficial servers: there's no server connection. You tell the
-bot your multipliers (or upload your ini files) and start timers with a button when an egg is laid
-or a baby is born.
+Made for singleplayer and small unofficial servers. You tell the bot your multipliers (or upload your
+ini files) and start timers with a button when an egg is laid or a baby is born. With RCON on, it also
+shows who is online, posts reminders in the game chat and runs a few admin commands (see [RCON](#rcon)).
 
 ## Commands
 
@@ -35,6 +35,11 @@ or a baby is born.
 | `!profile friend` | Switch or create a settings profile, e.g. `solo` and `friend` |
 | `!calibrate rex 4h10m [hatch]` | Make the times match the game: give the grow (or hatch) time you saw |
 | `!dinos spino` | Search creature names |
+| `!players` | Who is online on the server (RCON; also `!online`, `!who`) |
+| `!save` | Save the world now (admins) |
+| `!broadcast Restart in 10m` | Message on everyone's screen in the game (admins) |
+| `!wilddinowipe` | Kill all wild creatures so fresh ones spawn; asks first (admins) |
+| `!rcon GetChat` | Any console command, with its output (admins) |
 
 Creature names are forgiving: `rex`, `argy`, `theri`, `woolly rhino` and typos like `raptr` all work.
 
@@ -57,6 +62,7 @@ The bot reads `EggHatchSpeedMultiplier`, `BabyMatureSpeedMultiplier`, `BabyCuddl
 - Without it, reminders go where you started them: that channel, or your DMs when started in a DM.
   Started on the Bot Hub page, they are sent as a DM to `HUB_DISCORD_ID`.
 - The hub can't push messages to the page, so reminders always arrive in Discord.
+- With RCON set up, every reminder also shows in the game chat as `[ArkBot] ...` (turn off with `RCON_REMINDERS=0`).
 
 Reminders are saved in `timers.json`, so they survive a restart. Anything that came due while the bot
 was offline is sent when it starts again, marked as late.
@@ -136,6 +142,19 @@ python tools/export_spawn_maps.py        # or only some maps: python tools/expor
 Add an `ark:<token>` entry to the hub's `BOT_TOKENS`, then set `HUB_URL`, `HUB_TOKEN` and
 `HUB_DISCORD_ID` in this bot's `.env`. On the page you get clickable commands, autocomplete for
 creature names and an attach button for the ini files.
+
+### RCON
+
+1. In the server's `GameUserSettings.ini`, under `[ServerSettings]`: `RCONEnabled=True` and `RCONPort=27020`
+   (open that TCP port if the bot runs on another machine). Restart the server.
+2. In the bot's `.env`: `RCON_HOST`, `RCON_PORT` and `RCON_PASSWORD` (the server's `ServerAdminPassword`).
+3. `RCON_ADMIN_IDS`: the Discord user ids that may run `!save`, `!broadcast`, `!wilddinowipe` and `!rcon`
+   (comma separated). `!players` works for everyone. On the Bot Hub page you are `HUB_DISCORD_ID`.
+4. Optional: `PLAYER_EVENTS_CHANNEL_ID` gets "Bob joined / left the server" messages (checked every minute;
+   nothing is posted while the server is down, so a restart doesn't look like everyone leaving).
+
+The password stays in `.env` and is only sent to your server. RCON isn't encrypted, so on another machine
+keep the port closed to everyone but the bot if you can.
 
 ## Tests
 

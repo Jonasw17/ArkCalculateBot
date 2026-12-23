@@ -13,6 +13,7 @@ import re
 
 import roles as role_data
 import taming
+from rcon import RconClient, RconError, parse_players
 from spawnmaps import SpawnMaps
 from breeding import BreedingTimes, compute
 from dino_data import DinoData
@@ -45,6 +46,11 @@ COMMANDS = [
     ("Timers", "timer", "<2h30m> [text]", "A plain reminder"),
     ("Timers", "timers", "", "Everything that is running"),
     ("Timers", "cancel", "<#>", "Stop a breeding job or timer"),
+    ("Server", "players", "", "Who is online on the server (RCON)"),
+    ("Server", "save", "", "Save the world now (admins)"),
+    ("Server", "broadcast", "<text>", "Message on everyone's screen in the game (admins)"),
+    ("Server", "wilddinowipe", "", "Kill all wild creatures so they respawn (admins, asks first)"),
+    ("Server", "rcon", "<command>", "Any console command, e.g. `!rcon GetChat` (admins)"),
     ("Settings", "settings", "[set <key> <value> | singleplayer on|off | reset]",
      "Show multipliers; attach Game.ini / GameUserSettings.ini to import them"),
     ("Settings", "profile", "[name | delete <name>]", "Switch or create a settings profile"),
@@ -97,15 +103,29 @@ def _split_stage(args: str, words: set[str]) -> tuple[str, str | None, str]:
     return args.strip(), None, ""
 
 
+# command -> method; these talk to the game server over RCON
+SERVER_COMMANDS = {
+    "players": "cmd_players", "online": "cmd_players", "who": "cmd_players",
+    "save": "cmd_save", "saveworld": "cmd_save",
+    "broadcast": "cmd_broadcast",
+    "wilddinowipe": "cmd_wipe", "dinowipe": "cmd_wipe", "destroywilddinos": "cmd_wipe",
+    "rcon": "cmd_rcon",
+}
+NO_OUTPUT = "server received, but no response"
+
+
 class Commands:
     def __init__(self, settings: SettingsStore, dinos: DinoData, timers: TimerStore,
                  reminder_channel_id: int | None = None, roles: role_data.RoleData | None = None,
-                 spawn: SpawnMaps | None = None):
+                 spawn: SpawnMaps | None = None, rcon: RconClient | None = None,
+                 admin_ids: set[str] | None = None):
         self.settings = settings
         self.dinos = dinos
         self.timers = timers
         self.roles = roles or role_data.RoleData()
         self.spawn = spawn or SpawnMaps()
+        self.rcon = rcon                        # None: RCON isn't set up (.env RCON_HOST / RCON_PASSWORD)
+        self.admin_ids = admin_ids or set()     # Discord ids allowed to run the admin server commands
         self.leveling: dict = json.loads(LEVELING_FILE.read_text(encoding="utf-8"))
         self.reminder_channel_id = reminder_channel_id   # REMINDER_CHANNEL_ID: every reminder goes here
 
@@ -131,6 +151,7 @@ class Commands:
             "best": self.cmd_best, "find": self.cmd_best, "recommend": self.cmd_best,
             "map": self.cmd_map, "maps": self.cmd_map,
             "spawn": self.cmd_spawn, "spawns": self.cmd_spawn, "where": self.cmd_spawn,
+            **{name: getattr(self, method) for name, method in SERVER_COMMANDS.items()},
             "xp": self.cmd_xp, "exp": self.cmd_xp, "level": self.cmd_xp, "levels": self.cmd_xp,
             "leveling": self.cmd_xp, "levelup": self.cmd_xp,
         }.get(cmd)
@@ -140,6 +161,12 @@ class Commands:
         if handler is None:
             return [text(f"Unknown command `{P}{cmd}`. `{P}help` lists them all.")]
         return handler(args, ctx)
+
+    @staticmethod
+    def uses_server(query: str) -> bool:
+        """True for commands that talk to the game server: callers run those off the event loop."""
+        parts = query.strip().lstrip(P).split(None, 1)
+        return bool(parts) and parts[0].lower() in SERVER_COMMANDS
 
     def suggest(self, query: str) -> list[str]:
         """Autocomplete for the hub page: command names, then creature names."""
@@ -384,6 +411,72 @@ class Commands:
         if not job:
             return [text(f"Nothing running with number #{job_id}.")]
         return [text(f"Cancelled #{job_id} ({label(job) if job['kind'] != 'timer' else job['label']}).")]
+
+    # ---------------- server (RCON) ----------------
+
+    def _server(self, ctx: Context, admin: bool = False) -> list[Reply] | None:
+        """None when the command may go ahead, otherwise the reply that says why not."""
+        if not self.rcon:
+            return [text("RCON isn't set up: put `RCON_HOST`, `RCON_PORT` and `RCON_PASSWORD` in the bot's `.env` "
+                         "and restart it.")]
+        if admin and ctx.user_id not in self.admin_ids:
+            return [text("Only the server admins can do that (`RCON_ADMIN_IDS` in the bot's `.env`).")]
+        return None
+
+    def _run(self, command: str) -> tuple[str | None, list[Reply]]:
+        try:
+            return self.rcon.command(command), []
+        except RconError as error:
+            return None, [text(f"⚠️ Couldn't do that: {error}.")]
+
+    def cmd_players(self, args: str, ctx: Context) -> list[Reply]:
+        if blocked := self._server(ctx):
+            return blocked
+        output, error = self._run("ListPlayers")
+        if error:
+            return error
+        players = parse_players(output)
+        if not players:
+            return [text("🌙 Nobody is online on the server.")]
+        names = "\n".join(f"• {p.name}" for p in players)
+        return [Reply(embed={"title": f"🟢 {len(players)} online", "description": names[:4096], "color": COLOR})]
+
+    def cmd_save(self, args: str, ctx: Context) -> list[Reply]:
+        if blocked := self._server(ctx, admin=True):
+            return blocked
+        _, error = self._run("SaveWorld")
+        return error or [text("💾 World saved.")]
+
+    def cmd_broadcast(self, args: str, ctx: Context) -> list[Reply]:
+        if blocked := self._server(ctx, admin=True):
+            return blocked
+        message = " ".join(args.split())[:300]
+        if not message:
+            return [text(f"Usage: `{P}broadcast Server restart in 10 minutes`")]
+        _, error = self._run(f"Broadcast {message}")
+        return error or [text(f"📢 Sent to everyone in the game: {message}")]
+
+    def cmd_wipe(self, args: str, ctx: Context) -> list[Reply]:
+        if blocked := self._server(ctx, admin=True):
+            return blocked
+        if args.strip().lower() != "confirm":
+            return [text("⚠️ This kills **every wild creature** on the map (tames are safe); new ones spawn "
+                         "over the next minutes. Sure?", ("☠️ Yes, wipe wild dinos", f"{P}wilddinowipe confirm"))]
+        _, error = self._run("DestroyWildDinos")
+        return error or [text("☠️ Wild creatures wiped. New ones are spawning.")]
+
+    def cmd_rcon(self, args: str, ctx: Context) -> list[Reply]:
+        if blocked := self._server(ctx, admin=True):
+            return blocked
+        command = args.strip()
+        if not command:
+            return [text(f"Usage: `{P}rcon <console command>`, e.g. `{P}rcon GetChat` or `{P}rcon ListPlayers`")]
+        output, error = self._run(command)
+        if error:
+            return error
+        if not output or output.lower().startswith(NO_OUTPUT):
+            return [text(f"✅ `{command[:100]}` done (no output).")]
+        return [text(f"```\n{output[:1900]}\n```")]
 
     # ---------------- settings ----------------
 

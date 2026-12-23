@@ -11,6 +11,12 @@ and the Bot Hub web page.  Run: python main.py
     HUB_URL=wss://.../bot         # optional: web chat through Bot Hub
     HUB_TOKEN=...
     HUB_DISCORD_ID=111
+    RCON_HOST=1.2.3.4             # optional: the ARK server's RCON (players, save, in-game reminders)
+    RCON_PORT=27020
+    RCON_PASSWORD=...
+    RCON_ADMIN_IDS=111,222        # Discord ids that may run !save, !broadcast, !wilddinowipe, !rcon
+    RCON_REMINDERS=1              # also show reminders in the game chat
+    PLAYER_EVENTS_CHANNEL_ID=0    # post "joined" / "left" here (0 = off)
 
 Settings (settings.json) and running timers (timers.json) are saved in the working directory.
 """
@@ -28,6 +34,7 @@ from dotenv import load_dotenv
 from commands import Commands
 from dino_data import DinoData
 from hub_bridge import bind_hub
+from rcon import RconClient, RconError, plain
 from replies import PREFIX, Context, Reply
 from settings_store import SettingsStore
 from timefmt import stamp
@@ -51,11 +58,28 @@ def _env_int(name: str) -> int | None:
 
 COMMAND_CHANNEL_ID = _env_int("COMMAND_CHANNEL_ID")
 REMINDER_CHANNEL_ID = _env_int("REMINDER_CHANNEL_ID")
+PLAYER_EVENTS_CHANNEL_ID = _env_int("PLAYER_EVENTS_CHANNEL_ID")
+PLAYER_CHECK_EVERY = 60   # seconds between player list checks for joined / left
+RCON_REMINDERS = os.getenv("RCON_REMINDERS", "1").strip().lower() not in ("0", "false", "no", "off")
+
+
+def make_rcon() -> RconClient | None:
+    host, password = os.getenv("RCON_HOST", "").strip(), os.getenv("RCON_PASSWORD", "").strip()
+    if not (host and password):
+        return None
+    port = _env_int("RCON_PORT") or 27020
+    log.info("RCON enabled: %s:%s", host, port)
+    return RconClient(host, port, password)
+
+
+rcon = make_rcon()
+ADMIN_IDS = {part.strip() for part in os.getenv("RCON_ADMIN_IDS", "").split(",") if part.strip().isdigit()}
 
 settings = SettingsStore("settings.json")
 dinos = DinoData()
 timers = TimerStore("timers.json")
-commands = Commands(settings, dinos, timers, reminder_channel_id=REMINDER_CHANNEL_ID)
+commands = Commands(settings, dinos, timers, reminder_channel_id=REMINDER_CHANNEL_ID, rcon=rcon,
+                    admin_ids=ADMIN_IDS)
 hub = bind_hub(commands)
 
 
@@ -95,11 +119,20 @@ def run_command(query: str, ctx: Context) -> list[Reply]:
         return [Reply(text="Something went wrong with that command. The details are in the bot's log.")]
 
 
+async def answer(query: str, ctx: Context) -> list[Reply]:
+    """Server commands wait on the network, so they run in a thread and the bot keeps responding."""
+    if commands.uses_server(query):
+        return await asyncio.to_thread(run_command, query, ctx)
+    return run_command(query, ctx)
+
+
 # ---------------- client ----------------
 
 class ArkBot(discord.Client):
     async def setup_hook(self):
         self.loop.create_task(self.reminder_loop())
+        if rcon and PLAYER_EVENTS_CHANNEL_ID:
+            self.loop.create_task(self.player_loop())
         if hub:
             self.loop.create_task(hub.client.run())
 
@@ -121,7 +154,7 @@ class ArkBot(discord.Client):
                 files.append((attachment.filename, await attachment.read()))
         ctx = Context(user_id=str(message.author.id), user_name=message.author.display_name,
                       channel_id=None if is_dm else message.channel.id, source="discord", files=files)
-        for reply in run_command(message.content[len(PREFIX):], ctx):
+        for reply in await answer(message.content[len(PREFIX):], ctx):
             await message.channel.send(**send_kwargs(reply))
 
     async def on_interaction(self, interaction: discord.Interaction):
@@ -135,7 +168,7 @@ class ArkBot(discord.Client):
         # follow-up. Answering a click with a new message instead leaves the clicked message's buttons
         # disabled in the Discord client until the chat is reopened.
         await interaction.response.defer()
-        replies = run_command(custom_id[4:].lstrip(PREFIX), ctx)
+        replies = await answer(custom_id[4:].lstrip(PREFIX), ctx)
         for reply in replies:
             await interaction.followup.send(**send_kwargs(reply))
 
@@ -178,6 +211,35 @@ class ArkBot(discord.Client):
                             job["id"], content)
         except discord.HTTPException as e:
             log.error("Could not send reminder #%s: %s", job["id"], e)
+        if rcon and RCON_REMINDERS:
+            try:
+                await asyncio.to_thread(rcon.command, f"ServerChat [ArkBot] {plain(content)}"[:400])
+            except RconError:
+                pass   # the server is down or restarting; Discord still got it
+
+    # ---------------- players joining / leaving ----------------
+
+    async def player_loop(self):
+        """Every minute: compare the player list and post who joined or left. When the server can't be
+        reached nothing is posted, so a restart doesn't look like everyone leaving."""
+        await self.wait_until_ready()
+        online: dict[str, str] | None = None     # id -> name; None until the first successful check
+        while not self.is_closed():
+            try:
+                now = {p.id: p.name for p in await asyncio.to_thread(rcon.players)}
+                if online is not None:
+                    lines = [f"🟢 **{name}** joined the server" for pid, name in now.items() if pid not in online]
+                    lines += [f"🔴 **{name}** left the server" for pid, name in online.items() if pid not in now]
+                    if lines:
+                        channel = (self.get_channel(PLAYER_EVENTS_CHANNEL_ID)
+                                   or await self.fetch_channel(PLAYER_EVENTS_CHANNEL_ID))
+                        await channel.send("\n".join(lines)[:2000])
+                online = now
+            except RconError:
+                pass
+            except Exception:
+                log.exception("Player check failed")
+            await asyncio.sleep(PLAYER_CHECK_EVERY)
 
 
 def main():

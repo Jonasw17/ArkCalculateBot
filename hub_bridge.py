@@ -12,6 +12,7 @@ when set, otherwise as a DM to HUB_DISCORD_ID. Attach ini files on the page to i
     HUB_DISCORD_ID=123                   # your Discord user id: the page acts as you
 """
 
+import asyncio
 import logging
 import os
 
@@ -57,7 +58,11 @@ class HubBridge:
         if files and not query:
             query = "settings"
         ctx = Context(user_id=self.discord_id or "hub", user_name="Web", source="hub", files=files)
-        return [part for reply in self.commands.handle(query, ctx) for part in to_hub(reply)]
+        if self.commands.uses_server(query):   # waits on the game server: keep the hub connection responsive
+            replies = await asyncio.to_thread(self.commands.handle, query, ctx)
+        else:
+            replies = self.commands.handle(query, ctx)
+        return [part for reply in replies for part in to_hub(reply)]
 
     async def on_suggest(self, message: str) -> list:
         return self.commands.suggest(message)
