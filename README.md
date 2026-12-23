@@ -17,6 +17,7 @@ or a baby is born.
 | `!breed rex egg Bob` | Egg laid (or mother pregnant) now: reminders for hatching, every cuddle, juvenile and fully grown |
 | `!breed rex born Bob` | Same, starting from a baby born now |
 | `!cuddled [#]` | You just cuddled: the next cuddle reminder moves to one interval from now. Also a button on each reminder |
+| `!died [#]` | The baby died: stops all its reminders (newest baby if no number). Also a 💀 button on each baby reminder |
 | `!mating rex [start]` | Female mating cooldown; `start` reminds you when it's over |
 | `!tame rex 150` | Every food it eats: amount, time, taming effectiveness and narcotics, plus how many tranqs knock it out (body and head hits) |
 | `!tame rex 150 mutton` | One food in detail: bonus levels, narcoberries / narcotics / bio toxins to keep it down, and a timer button |

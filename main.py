@@ -153,6 +153,8 @@ class ArkBot(discord.Client):
         if time.time() - event.at > LATE_AFTER:
             content += f" (late: it was due {stamp(event.at)} while the bot was offline)"
         buttons = [("✅ Cuddled", f"{PREFIX}cuddled {job['id']}")] if event.cuddle else []
+        if job.get("kind") == "breed" and event.key != "adult":
+            buttons.append(("💀 Baby died", f"{PREFIX}died {job['id']}"))
         reply = Reply(text=content, buttons=buttons)
         notify = job.get("notify") or {}
         user_id = str(notify.get("user_id") or "")

@@ -51,6 +51,14 @@ def test_breed_start_and_cuddle_flow(bot):
     assert "Nothing running" in run(bot, "timers")[0].text
 
 
+def test_baby_died_stops_reminders(bot):
+    reply = run(bot, "breed rex born")[0]
+    assert ("💀 Baby died", "!died 1") in reply.buttons
+    assert "reminders are stopped" in run(bot, "died")[0].text
+    assert "Nothing running" in run(bot, "timers")[0].text
+    assert "nothing to stop" in run(bot, "died")[0].text
+
+
 def test_reminders_without_channel_go_where_started(bot):
     bot.handle("breed rex egg", Context(user_id="111", source="hub"))
     bot.handle("timer 1h x", Context(user_id="111", channel_id=None))

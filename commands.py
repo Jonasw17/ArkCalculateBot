@@ -31,6 +31,7 @@ INI_HINT = ("Singleplayer ini files are in `steamapps\\common\\ARK Survival Asce
 COMMANDS = [
     ("Breeding", "breed", "<dino> [egg|born] [nickname]", "Breeding times; egg/born starts the reminders"),
     ("Breeding", "cuddled", "[#]", "You just cuddled: the next reminders move to match"),
+    ("Breeding", "died", "[#]", "The baby died: stop its reminders"),
     ("Breeding", "mating", "<dino> [start]", "Female mating cooldown (start = remind me)"),
     ("Taming", "tame", "<dino> [level] [food]", "Food, time, effectiveness and narcotics (level 150 if left out)"),
     ("Find", "best", "<tank|damage|fast> [land|air|water] [map]",
@@ -117,6 +118,7 @@ class Commands:
             "tame": self.cmd_tame, "taming": self.cmd_tame,
             "timer": self.cmd_timer, "timers": self.cmd_timers, "babies": self.cmd_timers,
             "cancel": self.cmd_cancel, "stop": self.cmd_cancel,
+            "died": self.cmd_died, "dead": self.cmd_died, "rip": self.cmd_died,
             "settings": self.cmd_settings, "profile": self.cmd_profile, "profiles": self.cmd_profile,
             "calibrate": self.cmd_calibrate,
             "dinos": self.cmd_dinos, "dino": self.cmd_dinos,
@@ -264,7 +266,24 @@ class Commands:
         if not cuddles:
             lines.append("No cuddles: it grows up before the first cuddle request.")
         return text("\n".join(lines), ("✅ Cuddled", f"{P}cuddled {job['id']}"),
-                    ("❌ Cancel", f"{P}cancel {job['id']}"))
+                    ("💀 Baby died", f"{P}died {job['id']}"))
+
+    def cmd_died(self, args: str, ctx: Context) -> list[Reply]:
+        """The baby died: stop all its reminders. No number = the newest baby."""
+        job_id = _job_id(args) if args else None
+        if job_id is None:
+            if args:
+                return [text(f"Use the job number from `{P}timers`, e.g. `{P}died 3`.")]
+            latest = self.timers.latest_breed()
+            if not latest:
+                return [text("No babies are running, so there's nothing to stop.")]
+            job_id = latest["id"]
+        job = self.timers.cancel(job_id)
+        if not job:
+            return [text(f"There is no baby #{job_id}. `{P}timers` lists them.")]
+        if job["kind"] != "breed":
+            return [text(f"Stopped #{job_id} ({label(job) if job['kind'] != 'timer' else job['label']}).")]
+        return [text(f"💀 Sorry about **{label(job)}**. Its cuddle and growth reminders are stopped.")]
 
     def cmd_cuddled(self, args: str, ctx: Context) -> list[Reply]:
         job_id = _job_id(args) if args else None
