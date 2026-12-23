@@ -18,6 +18,8 @@ class Reply:
     text: str | None = None
     embed: dict | None = None                                   # a Discord embed dict
     buttons: list[tuple[str, str]] = field(default_factory=list)  # (label, command to run on click)
+    files: list[tuple[str, bytes]] = field(default_factory=list)  # (file name, contents): pictures the embed
+                                                                  # shows as attachment://<file name>
 
 
 @dataclass

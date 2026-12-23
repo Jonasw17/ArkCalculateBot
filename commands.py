@@ -9,8 +9,11 @@ import json
 import logging
 from pathlib import Path
 
+import re
+
 import roles as role_data
 import taming
+from spawnmaps import SpawnMaps
 from breeding import BreedingTimes, compute
 from dino_data import DinoData
 from replies import COLOR, PREFIX, WARN_COLOR, Context, Reply, text
@@ -36,7 +39,8 @@ COMMANDS = [
     ("Taming", "tame", "<dino> [level] [food]", "Food, time, effectiveness and narcotics (level 150 if left out)"),
     ("Find", "best", "<tank|damage|fast> [land|air|water] [map]",
      "Good creatures for a job, e.g. `!tank land ragnarok`, `!water fast damage`"),
-    ("Find", "map", "[name | off]", "The map `!best` and `!xp` use when you don't type one"),
+    ("Find", "spawn", "<dino> [map]", "Where it spawns, coloured on the map, e.g. `!spawn rex island`"),
+    ("Find", "map", "[name | off]", "Show a map; also the map `!spawn`, `!best` and `!xp` use when you don't type one"),
     ("Find", "xp", "[map]", "Fast ways to level up, e.g. `!xp ragnarok`"),
     ("Timers", "timer", "<2h30m> [text]", "A plain reminder"),
     ("Timers", "timers", "", "Everything that is running"),
@@ -95,11 +99,13 @@ def _split_stage(args: str, words: set[str]) -> tuple[str, str | None, str]:
 
 class Commands:
     def __init__(self, settings: SettingsStore, dinos: DinoData, timers: TimerStore,
-                 reminder_channel_id: int | None = None, roles: role_data.RoleData | None = None):
+                 reminder_channel_id: int | None = None, roles: role_data.RoleData | None = None,
+                 spawn: SpawnMaps | None = None):
         self.settings = settings
         self.dinos = dinos
         self.timers = timers
         self.roles = roles or role_data.RoleData()
+        self.spawn = spawn or SpawnMaps()
         self.leveling: dict = json.loads(LEVELING_FILE.read_text(encoding="utf-8"))
         self.reminder_channel_id = reminder_channel_id   # REMINDER_CHANNEL_ID: every reminder goes here
 
@@ -124,6 +130,7 @@ class Commands:
             "dinos": self.cmd_dinos, "dino": self.cmd_dinos,
             "best": self.cmd_best, "find": self.cmd_best, "recommend": self.cmd_best,
             "map": self.cmd_map, "maps": self.cmd_map,
+            "spawn": self.cmd_spawn, "spawns": self.cmd_spawn, "where": self.cmd_spawn,
             "xp": self.cmd_xp, "exp": self.cmd_xp, "level": self.cmd_xp, "levels": self.cmd_xp,
             "leveling": self.cmd_xp, "levelup": self.cmd_xp,
         }.get(cmd)
@@ -146,7 +153,14 @@ class Commands:
             head = rest[:len(rest) - len(last)]
             if len(last) < 1:
                 return []
-            return [f"{P}{cmd} {head}{key}" for key in self.roles.maps if key.startswith(last)][:15]
+            keys = self.spawn.maps if cmd == "map" else self.roles.maps
+            return [f"{P}{cmd} {head}{key}" for key in keys if key.startswith(last)][:15]
+        if cmd in ("spawn", "spawns", "where") and len(rest.strip()) >= 2:
+            query, key = self.spawn.split_query(rest)
+            if key:
+                return []
+            name, hits = self.spawn.find_creature(query)
+            return [f"{P}spawn {n}" for n in ([name] if name else hits)][:15]
         if cmd not in ("breed", "mating", "calibrate", "tame") or len(rest.strip()) < 2:
             return []
         need = "taming" if cmd == "tame" else "breeding"
@@ -186,7 +200,7 @@ class Commands:
         sp = " · singleplayer settings on" if self.settings.profile.get("singleplayer") else ""
         cal = " · calibrated" if self.settings.profile.get("calibration") else ""
         map_key = self.settings.profile.get("map")
-        on_map = f" · map {self.roles.map_name(map_key)}" if map_key in self.roles.maps else ""
+        on_map = f" · map {self._map_name(map_key)}" if self._map_name(map_key) else ""
         return f"Profile `{self.settings.active}`{on_map}{sp}{cal}"
 
     # ---------------- help ----------------
@@ -515,22 +529,105 @@ class Commands:
     def _map_list(self) -> str:
         return ", ".join(f"`{key}`" for key in self.roles.maps)
 
+    def _all_maps(self) -> str:
+        return ", ".join(f"`{key}`" for key in self.spawn.maps)
+
+    def _map_key(self, text: str) -> str | None:
+        return self.spawn.map_key(text) or self.roles.map_key(text)
+
+    def _map_name(self, key: str | None) -> str | None:
+        if key in self.spawn.maps:
+            return self.spawn.map_name(key)
+        return self.roles.map_name(key) if key in self.roles.maps else None
+
+    def _map_picture(self, key: str, intro: str) -> Reply:
+        if key not in self.spawn.maps:
+            return text(intro)
+        file_name = f"map-{key}.jpg"
+        version = "" if self.spawn.is_asa(key) else " (the wiki only has the ARK: Survival Evolved map)"
+        return Reply(embed={"title": f"🗺️ {self.spawn.map_name(key)}{version}", "description": intro,
+                            "color": COLOR, "image": {"url": f"attachment://{file_name}"},
+                            "footer": {"text": f"Map: ark.wiki.gg · {P}spawn <dino> to see where something lives"}},
+                     files=[(file_name, self.spawn.map_picture(key))])
+
     def cmd_map(self, args: str, ctx: Context) -> list[Reply]:
         arg = args.strip()
         current = self.settings.profile.get("map")
         if not arg:
-            now = f"**{self.roles.map_name(current)}**" if current in self.roles.maps else "none (all maps)"
-            return [text(f"Map for profile `{self.settings.active}`: {now}.\n"
-                         f"Set it with `{P}map ragnarok`, clear it with `{P}map off`. Maps: {self._map_list()}")]
+            if not self._map_name(current):
+                return [text(f"No map set for profile `{self.settings.active}` (all maps).\n"
+                             f"Show and set one with `{P}map ragnarok`, clear it with `{P}map off`. "
+                             f"Maps: {self._all_maps()}")]
+            return [self._map_picture(current, f"Map for profile `{self.settings.active}`: "
+                                               f"**{self._map_name(current)}**. Change it with `{P}map <name>`, "
+                                               f"clear it with `{P}map off`.")]
         if arg.lower() in ("off", "none", "clear", "all"):
             self.settings.set_map(None)
             return [text(f"Map cleared: `{P}best` now looks at every map unless you name one.")]
-        key = self.roles.map_key(arg)
+        key = self._map_key(arg)
         if not key:
-            return [text(f"Unknown map `{arg}`. Maps: {self._map_list()}")]
+            return [text(f"Unknown map `{arg}`. Maps: {self._all_maps()}")]
         self.settings.set_map(key)
-        return [text(f"Map set to **{self.roles.map_name(key)}** for profile `{self.settings.active}`. "
-                     f"`{P}tank land` now only lists creatures found there.")]
+        if key in self.roles.maps:
+            extra = f"`{P}spawn rex` and `{P}tank land` now use it."
+        else:
+            extra = f"`{P}spawn rex` now uses it (`{P}best` and `{P}xp` have no picks for this map, so they show all maps)."
+        return [self._map_picture(key, f"Map set to **{self._map_name(key)}** for profile "
+                                       f"`{self.settings.active}`. {extra}")]
+
+    def cmd_spawn(self, args: str, ctx: Context) -> list[Reply]:
+        query, key = self.spawn.split_query(args)
+        if not query:
+            return [text(f"Which creature? e.g. `{P}spawn rex island`. Maps: {self._all_maps()}")]
+        name, suggestions = self.spawn.find_creature(query)
+        on_map = f" {key}" if key else ""
+        if not name:
+            if suggestions:
+                return [text("Did you mean one of these?",
+                             *[(s, f"{P}spawn {s}{on_map}") for s in suggestions[:5]])]
+            return [text(f"Nothing called `{query}` spawns in the wild on the maps I know ({self._all_maps()}).")]
+        maps = self.spawn.maps_with(name)
+        if key is None:
+            profile = self.settings.profile.get("map")
+            if profile in maps:
+                key = profile
+            elif len(maps) == 1:
+                key = maps[0]
+            elif profile in self.spawn.maps:
+                key = profile      # tell them it isn't there, and where it is
+        names = ", ".join(self.spawn.map_name(k) for k in maps)
+        choose = [(self.spawn.map_name(k)[:60], f"{P}spawn {name} {k}") for k in maps]
+        if key is None:
+            return [text(f"Which map? **{name}** spawns on: {names}.", *choose)]
+        if key not in maps:
+            return [text(f"**{name}** doesn't spawn in the wild on {self.spawn.map_name(key)}. "
+                         f"It does on: {names}.", *choose)]
+
+        spawns = self.spawn.spawns(key, name)
+        lines = []
+        top = self.spawn.top_areas(spawns)
+        if top:
+            lines.append("**Where you meet it most** (the game's names for the spawn areas):")
+            lines += [f"• {area}: {chance * 100:.3g}% of what spawns there" for area, chance in top]
+        if spawns.untameable:
+            lines.append("\n⚠️ Wild ones can't be tamed.")
+        elif any(not a.tameable for a in spawns.areas):
+            lines.append("\n⚠️ Some of these spots spawn ones that can't be tamed.")
+        if not self.spawn.is_asa(key):
+            lines.append(f"\n⚠️ The wiki has no ARK: Survival Ascended spawn data for {self.spawn.map_name(key)} yet, "
+                         f"so this is the ARK: Survival Evolved map and spawns. ASA can differ.")
+        others = [k for k in maps if k != key]
+        if others:
+            lines.append("\nAlso on: " + ", ".join(self.spawn.map_name(k) for k in others))
+        file_name = re.sub(r"[^a-z0-9]+", "-", f"spawn {name} {key}".lower()).strip("-") + ".jpg"
+        embed = {"title": f"Where {name} spawns · {self.spawn.map_name(key)}"[:256],
+                 "url": "https://ark.wiki.gg/wiki/" + name.replace(" ", "_"),
+                 "description": "\n".join(lines)[:4096], "color": COLOR,
+                 "image": {"url": f"attachment://{file_name}"},
+                 "footer": {"text": "Red = very rare … green = very common, as on the wiki. "
+                                    "Spawn data and map: ark.wiki.gg (CC BY-NC-SA)"}}
+        buttons = [(f"🗺️ {self.spawn.map_name(k)}"[:60], f"{P}spawn {name} {k}") for k in others[:4]]
+        return [Reply(embed=embed, files=[(file_name, self.spawn.render(spawns))], buttons=buttons)]
 
     def cmd_xp(self, args: str, ctx: Context) -> list[Reply]:
         arg = args.strip()

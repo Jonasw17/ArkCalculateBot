@@ -24,7 +24,8 @@ or a baby is born.
 | `!tank land ragnarok` | Best tanks that walk and spawn on Ragnarok, with 1–5 ratings and tame / breed buttons |
 | `!air damage ragnarok` | Flyers with the most damage. Words go in any order |
 | `!water fast damage` | Speed first, then damage (the first role weighs most). `amphibious` also works |
-| `!map ragnarok` | Default map for the profile, so `!tank land` and `!xp` are enough. `!map off` clears it |
+| `!spawn rex island` | Where it spawns, coloured on the map picture from very rare (red) to very common (green), plus the areas you meet it most. No map: your profile's map, or buttons to pick one |
+| `!map ragnarok` | Shows the map and makes it the profile's default, so `!spawn rex`, `!tank land` and `!xp` are enough. `!map` shows it again, `!map off` clears it |
 | `!xp ragnarok` | Fast ways to level up on that map (Swamp Cave, Deathworms, Titanosaur …) plus tips for every map |
 | `!timer 2h30m Gen fuel` | A plain reminder (45m, 1d4h, 1:30 also work) |
 | `!timers` / `!cancel 3` | What's running / stop one |
@@ -100,10 +101,19 @@ Leveling tips (`!xp`) come from `data/leveling.json`, also written by hand: base
 ark.wiki.gg (December 2026). Where the wiki has no route for a map, the tips name the high-XP creatures that spawn
 there (from `roles.json`). Its map keys match `roles.json`.
 
-Update the creature data after big ARK updates:
+Spawn maps (`!spawn`, `!map`) come from `data/spawnmaps/`, downloaded from [ark.wiki.gg](https://ark.wiki.gg)
+(CC BY-NC-SA 4.0) by `tools/export_spawn_maps.py`: the spawn data behind the wiki's interactive spawn maps
+(mined from the game files) and the wiki's map pictures. The ARK: Survival Ascended data is used where the wiki
+has it: The Island, The Center, Scorched Earth, Aberration, Extinction, Ragnarok, Valguero, Astraeos, Lost Colony
+and Genesis: Part 1 (December 2026). Genesis: Part 2, Crystal Isles, Lost Island and Fjordur only have
+ARK: Survival Evolved data there, and `!spawn` says so. The colours and rarity formula are the wiki's.
+On the Bot Hub page the picture isn't shown (the page only shows pictures from web links); the text is.
+
+Update the creature data and spawn maps after big ARK updates (the wiki adds ASA spawn data over time):
 
 ```bash
 python tools/export_dino_data.py
+python tools/export_spawn_maps.py        # or only some maps: python tools/export_spawn_maps.py genesis2 lostisland
 ```
 
 ## Setup

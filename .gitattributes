@@ -1,2 +1,4 @@
 # Shell scripts must keep LF line endings or they fail on Linux
 *.sh text eol=lf
+# Map pictures
+*.jpg binary

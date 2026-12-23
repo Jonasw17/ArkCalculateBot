@@ -6,3 +6,6 @@ aiohttp>=3.9
 
 # Environment variable loader
 python-dotenv>=1.0.0
+
+# Spawn map pictures (!spawn, !map)
+Pillow>=10.1

@@ -1,0 +1,471 @@
+{
+ "source": "https://ark.wiki.gg (Data:Spawn Map, Data:Maps/Creature Spawns), CC BY-NC-SA 4.0",
+ "exported": "2026-12-23",
+ "untameable": [
+  "Aberrant Cnidaria",
+  "Aberrant Meganeura",
+  "Alpha Basilisk",
+  "Alpha Carnotaurus",
+  "Alpha Deathworm",
+  "Alpha Fire Wyvern",
+  "Alpha Karkinos",
+  "Alpha Leedsichthys",
+  "Alpha Megalodon",
+  "Alpha Mosasaur",
+  "Alpha Raptor",
+  "Alpha Surface Reaper King",
+  "Alpha T-Rex",
+  "Alpha Tusoteuthis",
+  "Ammonite",
+  "Broodmother Lysrix",
+  "Cnidaria",
+  "Corrupted Arthropluera",
+  "Corrupted Carnotaurus",
+  "Corrupted Chalicotherium",
+  "Corrupted Dilophosaur",
+  "Corrupted Giganotosaurus",
+  "Corrupted Paraceratherium",
+  "Corrupted Pteranodon",
+  "Corrupted Raptor",
+  "Corrupted Reaper King",
+  "Corrupted Rex",
+  "Corrupted Rock Drake",
+  "Corrupted Spino",
+  "Corrupted Stegosaurus",
+  "Corrupted Triceratops",
+  "Corrupted Wyvern",
+  "Deathworm",
+  "Defense Unit",
+  "Deinonychus",
+  "Enforcer",
+  "Enraged Corrupted Rex",
+  "Eurypterid",
+  "Fire Wyvern",
+  "Glowbug",
+  "Ice Wyvern",
+  "Iceworm Male",
+  "Insect Swarm",
+  "Leedsichthys",
+  "Lightning Wyvern",
+  "Macrophage",
+  "Magmasaur",
+  "Meganeura",
+  "Nameless",
+  "Oil Jug Bug",
+  "Parakeet Fish School",
+  "Poison Wyvern",
+  "Polar Bear",
+  "R-Reaper King",
+  "R-Reaper Queen",
+  "Reaper Queen",
+  "Rock Drake",
+  "Rubble Golem",
+  "Scout",
+  "Seeker",
+  "Summoner",
+  "Surface Reaper King",
+  "Titanomyrma Drone",
+  "Titanomyrma Soldier",
+  "Water Jug Bug",
+  "Yeti"
+ ],
+ "maps": {
+  "island": {
+   "name": "The Island",
+   "aliases": [
+    "theisland",
+    "ti"
+   ],
+   "version": "ASA",
+   "image": "island.jpg",
+   "bounds": [
+    [
+     0,
+     0
+    ],
+    [
+     100,
+     100
+    ]
+   ],
+   "spawn_page": "Data:Spawn Map/The Island/ASA",
+   "map_page": "Data:Maps/Creature Spawns/The Island/ASA",
+   "picture": "The Island map ASA.jpg"
+  },
+  "center": {
+   "name": "The Center",
+   "aliases": [
+    "thecenter"
+   ],
+   "version": "ASA",
+   "image": "center.jpg",
+   "bounds": [
+    [
+     0,
+     0
+    ],
+    [
+     100,
+     100
+    ]
+   ],
+   "spawn_page": "Data:Spawn Map/The Center/ASA",
+   "map_page": "Data:Maps/Creature Spawns/The Center/ASA",
+   "picture": "The Center map ASA.jpg"
+  },
+  "scorched": {
+   "name": "Scorched Earth",
+   "aliases": [
+    "desert",
+    "scorchedearth",
+    "se"
+   ],
+   "version": "ASA",
+   "image": "scorched.jpg",
+   "bounds": [
+    [
+     0,
+     0
+    ],
+    [
+     100,
+     100
+    ]
+   ],
+   "spawn_page": "Data:Spawn Map/Scorched Earth/ASA",
+   "map_page": "Data:Maps/Creature Spawns/Scorched Earth/ASA",
+   "picture": "Scorched Earth map ASA.jpg"
+  },
+  "aberration": {
+   "name": "Aberration",
+   "aliases": [
+    "ab",
+    "abb",
+    "aber"
+   ],
+   "version": "ASA",
+   "image": "aberration.jpg",
+   "bounds": [
+    [
+     0,
+     0
+    ],
+    [
+     100,
+     100
+    ]
+   ],
+   "spawn_page": "Data:Spawn Map/Aberration/ASA",
+   "map_page": "Data:Maps/Creature Spawns/Aberration/ASA",
+   "picture": "Aberration map ASA.jpg"
+  },
+  "extinction": {
+   "name": "Extinction",
+   "aliases": [
+    "ex",
+    "ext",
+    "extinct"
+   ],
+   "version": "ASA",
+   "image": "extinction.jpg",
+   "bounds": [
+    [
+     0,
+     0
+    ],
+    [
+     100,
+     100
+    ]
+   ],
+   "spawn_page": "Data:Spawn Map/Extinction/ASA",
+   "map_page": "Data:Maps/Creature Spawns/Extinction/ASA",
+   "picture": "Extinction map ASA.jpg"
+  },
+  "ragnarok": {
+   "name": "Ragnarok",
+   "aliases": [
+    "rag",
+    "ragna"
+   ],
+   "version": "ASA",
+   "image": "ragnarok.jpg",
+   "bounds": [
+    [
+     0,
+     0
+    ],
+    [
+     100,
+     100
+    ]
+   ],
+   "spawn_page": "Data:Spawn Map/Ragnarok/ASA",
+   "map_page": "Data:Maps/Creature Spawns/Ragnarok/ASA",
+   "picture": "Ragnarok map ASA.jpg"
+  },
+  "valguero": {
+   "name": "Valguero",
+   "aliases": [
+    "val",
+    "valg"
+   ],
+   "version": "ASA",
+   "image": "valguero.jpg",
+   "bounds": [
+    [
+     0,
+     0
+    ],
+    [
+     100,
+     100
+    ]
+   ],
+   "spawn_page": "Data:Spawn Map/Valguero/ASA",
+   "map_page": "Data:Maps/Creature Spawns/Valguero/ASA",
+   "picture": "Valguero map ASA.jpg"
+  },
+  "astraeos": {
+   "name": "Astraeos",
+   "aliases": [
+    "ast",
+    "astra"
+   ],
+   "version": "ASA",
+   "image": "astraeos.jpg",
+   "bounds": [
+    [
+     0,
+     0
+    ],
+    [
+     100,
+     100
+    ]
+   ],
+   "spawn_page": "Data:Spawn Map/Astraeos/ASA",
+   "map_page": "Data:Maps/Creature Spawns/Astraeos/ASA",
+   "picture": "Astraeos Map ASA.jpg"
+  },
+  "lostcolony": {
+   "name": "Lost Colony",
+   "aliases": [
+    "colony",
+    "lc"
+   ],
+   "version": "ASA",
+   "image": "lostcolony.jpg",
+   "bounds": [
+    [
+     0,
+     0
+    ],
+    [
+     100,
+     100
+    ]
+   ],
+   "spawn_page": "Data:Spawn Map/Lost Colony/ASA",
+   "map_page": "Data:Maps/Creature Spawns/Lost Colony",
+   "picture": "Lost Colony Map ASA.jpg"
+  },
+  "genesis1": {
+   "name": "Genesis: Part 1",
+   "aliases": [
+    "gen1",
+    "genesis",
+    "genesispart1",
+    "g1"
+   ],
+   "version": "ASA",
+   "image": "genesis1.jpg",
+   "bounds": [
+    [
+     0,
+     0
+    ],
+    [
+     100,
+     100
+    ]
+   ],
+   "spawn_page": "Data:Spawn Map/Genesis: Part 1/ASA",
+   "map_page": "Data:Maps/Creature Spawns/Genesis: Part 1/ASA",
+   "picture": "Genesis Part 1 Map ASA.jpg"
+  },
+  "genesis1ocean": {
+   "name": "Genesis: Part 1 Ocean",
+   "aliases": [
+    "gen1ocean",
+    "genesisocean"
+   ],
+   "version": "ASA",
+   "image": "genesis1ocean.jpg",
+   "bounds": [
+    [
+     0,
+     0
+    ],
+    [
+     100,
+     100
+    ]
+   ],
+   "spawn_page": "Data:Spawn Map/Genesis: Part 1 Ocean/ASA",
+   "map_page": "Data:Maps/Creature Spawns/Genesis: Part 1 Ocean/ASA",
+   "picture": "Genesis Part 1 Map ASA Ocean.jpg"
+  },
+  "genesis2": {
+   "name": "Genesis: Part 2",
+   "aliases": [
+    "gen2",
+    "genesispart2",
+    "g2"
+   ],
+   "version": "ASE",
+   "image": "genesis2.jpg",
+   "bounds": [
+    [
+     0,
+     0
+    ],
+    [
+     100,
+     100
+    ]
+   ],
+   "spawn_page": "Data:Spawn Map/Genesis: Part 2",
+   "map_page": "Data:Maps/Creature Spawns/Genesis: Part 2",
+   "picture": "Genesis Part 2 Map.jpg"
+  },
+  "crystalisles": {
+   "name": "Crystal Isles",
+   "aliases": [
+    "ci",
+    "crystal"
+   ],
+   "version": "ASE",
+   "image": "crystalisles.jpg",
+   "bounds": [
+    [
+     0,
+     0
+    ],
+    [
+     100,
+     100
+    ]
+   ],
+   "spawn_page": "Data:Spawn Map/Crystal Isles",
+   "map_page": "Data:Maps/Creature Spawns/Crystal Isles",
+   "picture": "Crystal Isles Map.jpg"
+  },
+  "lostisland": {
+   "name": "Lost Island",
+   "aliases": [
+    "li"
+   ],
+   "version": "ASE",
+   "image": "lostisland.jpg",
+   "bounds": [
+    [
+     0,
+     0
+    ],
+    [
+     100,
+     100
+    ]
+   ],
+   "spawn_page": "Data:Spawn Map/Lost Island",
+   "map_page": "Data:Maps/Creature Spawns/Lost Island",
+   "picture": "Lost Island Map.jpg"
+  },
+  "fjordur": {
+   "name": "Fjordur",
+   "aliases": [
+    "fj",
+    "fjord"
+   ],
+   "version": "ASE",
+   "image": "fjordur.jpg",
+   "bounds": [
+    [
+     0,
+     0
+    ],
+    [
+     100,
+     100
+    ]
+   ],
+   "spawn_page": "Data:Spawn Map/Fjordur",
+   "map_page": "Data:Maps/Creature Spawns/Fjordur",
+   "picture": "Fjordur Map.jpg"
+  },
+  "asgard": {
+   "name": "Fjordur (Asgard)",
+   "aliases": [
+    "fjordurasgard"
+   ],
+   "version": "ASE",
+   "image": "asgard.jpg",
+   "bounds": [
+    [
+     17.47,
+     5.11
+    ],
+    [
+     68.93,
+     56.57
+    ]
+   ],
+   "spawn_page": "Data:Spawn Map/Fjordur (Asgard)",
+   "map_page": "Data:Maps/Creature Spawns/Fjordur (Asgard)",
+   "picture": "Fjordur Asgard Topographic Map.jpg"
+  },
+  "jotunheim": {
+   "name": "Fjordur (Jotunheim)",
+   "aliases": [
+    "fjordurjotunheim"
+   ],
+   "version": "ASE",
+   "image": "jotunheim.jpg",
+   "bounds": [
+    [
+     54.48,
+     21.35
+    ],
+    [
+     97.36,
+     64.23
+    ]
+   ],
+   "spawn_page": "Data:Spawn Map/Fjordur (Jotunheim)",
+   "map_page": "Data:Maps/Creature Spawns/Fjordur (Jotunheim)",
+   "picture": "Fjordur Jotunheim Topographic Map.jpg"
+  },
+  "vanaheim": {
+   "name": "Fjordur (Vanaheim)",
+   "aliases": [
+    "fjordurvanaheim"
+   ],
+   "version": "ASE",
+   "image": "vanaheim.jpg",
+   "bounds": [
+    [
+     -9.15,
+     62.5
+    ],
+    [
+     33.73,
+     105.38
+    ]
+   ],
+   "spawn_page": "Data:Spawn Map/Fjordur (Vanaheim)",
+   "map_page": "Data:Maps/Creature Spawns/Fjordur (Vanaheim)",
+   "picture": "Fjordur Vanaheim Topographic Map.jpg"
+  }
+ }
+}

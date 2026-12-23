@@ -68,7 +68,13 @@ def to_hub(reply: Reply) -> list:
     if reply.text:
         parts.append(text(reply.text))
     if reply.embed:
-        parts.append(embed(reply.embed))
+        card = reply.embed
+        if reply.files:   # the page only shows pictures from web links, not ones the bot sends along
+            card = {k: v for k, v in card.items() if k != "image"}
+        parts.append(embed(card))
+    if reply.files:
+        link = f" or on [the wiki]({reply.embed['url']})" if reply.embed and reply.embed.get("url") else ""
+        parts.append(text(f"🖼️ The picture only shows in Discord{link}."))
     if reply.buttons:
         parts.append(buttons(reply.buttons))
     return parts

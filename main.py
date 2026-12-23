@@ -16,6 +16,7 @@ Settings (settings.json) and running timers (timers.json) are saved in the worki
 """
 
 import asyncio
+import io
 import logging
 import os
 import sys
@@ -81,6 +82,8 @@ def send_kwargs(reply: Reply) -> dict:
     view = make_view(reply.buttons)
     if view:
         kwargs["view"] = view
+    if reply.files:
+        kwargs["files"] = [discord.File(io.BytesIO(data), filename=name) for name, data in reply.files]
     return kwargs
 
 
