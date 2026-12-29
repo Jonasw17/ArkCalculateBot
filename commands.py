@@ -40,7 +40,9 @@ COMMANDS = [
     ("Taming", "tame", "<dino> [level] [food]", "Food, time, effectiveness and narcotics (level 150 if left out)"),
     ("Find", "best", "<tank|damage|fast> [land|air|water] [map]",
      "Good creatures for a job, e.g. `!tank land ragnarok`, `!water fast damage`"),
-    ("Find", "spawn", "<dino> [map]", "Where it spawns, coloured on the map, e.g. `!spawn rex island`"),
+    ("Find", "spawn", "<dino | resource> [map]",
+     "Where it spawns or where to find it, on the map, e.g. `!spawn rex island`, `!spawn metal rag`, "
+     "`!spawn cementing paste`"),
     ("Find", "map", "[name | off]", "Show a map; also the map `!spawn`, `!best` and `!xp` use when you don't type one"),
     ("Find", "xp", "[map]", "Fast ways to level up, e.g. `!xp ragnarok`"),
     ("Timers", "timer", "<2h30m> [text]", "A plain reminder"),
@@ -186,7 +188,7 @@ class Commands:
             query, key = self.spawn.split_query(rest)
             if key:
                 return []
-            name, hits = self.spawn.find_creature(query)
+            name, hits = self.spawn.find(query)
             return [f"{P}spawn {n}" for n in ([name] if name else hits)][:15]
         if cmd not in ("breed", "mating", "calibrate", "tame") or len(rest.strip()) < 2:
             return []
@@ -671,23 +673,19 @@ class Commands:
     def cmd_spawn(self, args: str, ctx: Context) -> list[Reply]:
         query, key = self.spawn.split_query(args)
         if not query:
-            return [text(f"Which creature? e.g. `{P}spawn rex island`. Maps: {self._all_maps()}")]
-        name, suggestions = self.spawn.find_creature(query)
+            return [text(f"Which creature or resource? e.g. `{P}spawn rex island`, `{P}spawn metal ragnarok`. "
+                         f"Maps: {self._all_maps()}")]
+        name, suggestions = self.spawn.find(query)
         on_map = f" {key}" if key else ""
         if not name:
             if suggestions:
                 return [text("Did you mean one of these?",
                              *[(s, f"{P}spawn {s}{on_map}") for s in suggestions[:5]])]
-            return [text(f"Nothing called `{query}` spawns in the wild on the maps I know ({self._all_maps()}).")]
+            return [text(f"Nothing called `{query}` spawns or is marked on the maps I know ({self._all_maps()}).")]
+        if not self.spawn.is_creature(name):
+            return self._spawn_resource(name, key)
         maps = self.spawn.maps_with(name)
-        if key is None:
-            profile = self.settings.profile.get("map")
-            if profile in maps:
-                key = profile
-            elif len(maps) == 1:
-                key = maps[0]
-            elif profile in self.spawn.maps:
-                key = profile      # tell them it isn't there, and where it is
+        key = self._spawn_map(key, maps)
         names = ", ".join(self.spawn.map_name(k) for k in maps)
         choose = [(self.spawn.map_name(k)[:60], f"{P}spawn {name} {k}") for k in maps]
         if key is None:
@@ -721,6 +719,78 @@ class Commands:
                                     "Spawn data and map: ark.wiki.gg (CC BY-NC-SA)"}}
         buttons = [(f"🗺️ {self.spawn.map_name(k)}"[:60], f"{P}spawn {name} {k}") for k in others[:4]]
         return [Reply(embed=embed, files=[(file_name, self.spawn.render(spawns))], buttons=buttons)]
+
+    def _spawn_map(self, key: str | None, maps: list[str]) -> str | None:
+        """The map !spawn shows when none was typed: the profile's map, or the only one it is on."""
+        if key is None:
+            profile = self.settings.profile.get("map")
+            if profile in maps:
+                key = profile
+            elif len(maps) == 1:
+                key = maps[0]
+            elif profile in self.spawn.maps:
+                key = profile      # tell them it isn't there, and where it is
+        return key
+
+    def _spawn_resource(self, name: str, key: str | None) -> list[Reply]:
+        """!spawn metal ragnarok: the nodes on the map. For an item without nodes there (cementing paste),
+        the creatures it comes from, one colour each. Tips from data/spawnmaps/sources.json under it."""
+        tips = [f"• {tip}" for tip in self.spawn.items.get(name, {}).get("tips", [])]
+        wiki = "https://ark.wiki.gg/wiki/Special:Search/" + name.replace(" ", "_")
+        maps = self.spawn.maps_for(name)
+        if not maps:            # wood, stone, hide ...: everywhere, nothing to draw
+            return [Reply(embed={"title": f"Where to get {name}", "url": wiki, "color": COLOR,
+                                 "description": "\n".join(tips) or "It isn't on the wiki's resource maps.",
+                                 "footer": {"text": "Tips: ark.wiki.gg (CC BY-NC-SA)"}})]
+        key = self._spawn_map(key, maps)
+        names = ", ".join(self.spawn.map_name(k) for k in maps)
+        choose = [(self.spawn.map_name(k)[:60], f"{P}spawn {name} {k}") for k in maps]
+        if key is None:
+            return [text(f"Which map? **{name}** is on: {names}.", *choose)]
+        if key not in maps:
+            why = (f"The wiki has no resource map for {self.spawn.map_name(key)}"
+                   if not self.spawn.has_resource_map(key) else
+                   f"**{name}** isn't marked on {self.spawn.map_name(key)}")
+            return [text("\n".join([f"{why}. It is on: {names}.", *tips])[:2000], *choose[:10])]
+
+        nodes = self.spawn.nodes(key, name)
+        creatures = self.spawn.item_creatures(name, key)
+        lines = []
+        if nodes:
+            counts = [f"**{nodes.count()}** spots marked"]
+            if nodes.count("rich"):
+                counts.append(f"{nodes.count('rich')} rich deposits")
+            if nodes.count("cave"):
+                counts.append(f"{nodes.count('cave')} in caves")
+            lines.append(", ".join(counts) + ".")
+            if not self.spawn.resources_asa(key):
+                lines.append(f"⚠️ The wiki only has an ARK: Survival Evolved resource map for "
+                             f"{self.spawn.map_name(key)}. ASA can differ.")
+            if creatures:
+                lines.append("Also from: " + ", ".join(creatures))
+            picture = self.spawn.render_nodes(nodes)
+            footer = "Cyan = node, orange = rich deposit, pink = in a cave. Resource map: ark.wiki.gg (CC BY-NC-SA)"
+        else:
+            shown = creatures[:6]
+            where = (f"No {name} nodes on {self.spawn.map_name(key)}" if name in self.spawn.all_resources()
+                     else f"{name} has no nodes")
+            lines.append(f"{where}: the map shows where the creatures it comes from spawn ({', '.join(shown)}).")
+            if not self.spawn.is_asa(key):
+                lines.append(f"⚠️ This is the ARK: Survival Evolved spawn data for {self.spawn.map_name(key)}.")
+            picture = self.spawn.render_layers(key, name, [self.spawn.spawns(key, c) for c in shown])
+            footer = "One colour per creature, see under the map. Spawn data: ark.wiki.gg (CC BY-NC-SA)"
+        if tips:
+            lines += ["", *tips]
+        others = [k for k in maps if k != key]
+        if others:
+            lines.append("\nAlso on: " + ", ".join(self.spawn.map_name(k) for k in others))
+        file_name = re.sub(r"[^a-z0-9]+", "-", f"find {name} {key}".lower()).strip("-") + ".jpg"
+        embed = {"title": f"Where to find {name} · {self.spawn.map_name(key)}"[:256], "url": wiki,
+                 "description": "\n".join(lines)[:4096], "color": COLOR,
+                 "image": {"url": f"attachment://{file_name}"}, "footer": {"text": footer}}
+        buttons = [(f"🦖 {c}"[:60], f"{P}spawn {c} {key}") for c in creatures[:3]]
+        buttons += [(f"🗺️ {self.spawn.map_name(k)}"[:60], f"{P}spawn {name} {k}") for k in others[:3]]
+        return [Reply(embed=embed, files=[(file_name, picture)], buttons=buttons)]
 
     def cmd_xp(self, args: str, ctx: Context) -> list[Reply]:
         arg = args.strip()

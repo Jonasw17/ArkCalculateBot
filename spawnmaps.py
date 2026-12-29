@@ -1,7 +1,8 @@
 """
 spawnmaps.py
 ------------
-Where creatures spawn, drawn on the map: !spawn rex island. And the map pictures for !map.
+Where creatures spawn and where resources are, drawn on the map: !spawn rex island, !spawn metal ragnarok,
+!spawn cementing paste island. And the map pictures for !map.
 
 data/spawnmaps/ is made by tools/export_spawn_maps.py from ark.wiki.gg (CC BY-NC-SA 4.0): the wiki's
 ARK: Survival Ascended spawn data where it has it, ARK: Survival Evolved data otherwise (maps.json says
@@ -14,6 +15,10 @@ which per map). Each <key>.json is a list of spawn containers, the format of the
 
 Coordinates are the in-game lat/lon (0-100, lat counts down from the top). The colours and the
 rarity formula are the ones the wiki's interactive spawn maps use (MediaWiki:Gadget-CreatureDataMaps.js).
+
+<key>.resources.json (same exporter, from the wiki's resource maps) is {resource: {kind: [[lon, lat], ...]}}
+with kind "surface", "rich" (rich deposit) or "cave". sources.json is written by hand: for items without
+nodes (cementing paste, chitin, pelt ...) the creatures that give them, and tips.
 """
 
 import io
@@ -31,7 +36,10 @@ DATA_DIR = Path(__file__).resolve().parent / "data" / "spawnmaps"
 # Very rare .. very common, as on the wiki
 RARITY_COLOURS = ["#ff0000", "#ff6600", "#ffcc00", "#ffff00", "#b2ff00", "#00ff00"]
 RARITY_NAMES = ["Very rare", "Rare", "Very uncommon", "Uncommon", "Common", "Very common"]
-LEGEND_HEIGHT = 64
+# resource nodes: kind, colour, legend name
+NODE_KINDS = [("surface", "#00e5ff", "Node"), ("rich", "#ff9f1a", "Rich deposit"), ("cave", "#ff4df0", "In a cave")]
+# one colour per creature when a map shows the creatures an item comes from
+LAYER_COLOURS = ["#00e5ff", "#ff4df0", "#ffd400", "#7cff4f", "#ff7a1a", "#b18cff"]
 
 
 def _norm(value: str) -> str:
@@ -71,6 +79,16 @@ class Area:
 
 
 @dataclass
+class Nodes:
+    resource: str
+    map_key: str
+    points: dict[str, list[list[float]]]   # kind (surface, rich, cave) -> [[lon, lat], ...]
+
+    def count(self, kind: str | None = None) -> int:
+        return sum(len(v) for k, v in self.points.items() if kind in (None, k))
+
+
+@dataclass
 class Spawns:
     creature: str
     map_key: str
@@ -92,6 +110,11 @@ class SpawnMaps:
                 self._map_names[_norm(alias)] = key
         self._containers: dict[str, list] = {}
         self._creatures: dict[str, set[str]] = {}
+        self._resources: dict[str, dict] = {}
+        sources = self.folder / "sources.json"
+        self.items: dict[str, dict] = (json.loads(sources.read_text(encoding="utf-8"))["items"]
+                                       if sources.exists() else {})
+        self._lookup: tuple[list[str], dict[str, str]] | None = None
 
     # ---------------- names ----------------
 
@@ -124,13 +147,28 @@ class SpawnMaps:
 
     def find_creature(self, query: str) -> tuple[str | None, list[str]]:
         """(exact name, []) or (None, suggestions). 'trex' and 't-rex' find Rex too."""
-        names = sorted(self.all_creatures())
+        return self._find(query, sorted(self.all_creatures()), {})
+
+    def find(self, query: str) -> tuple[str | None, list[str]]:
+        """Like find_creature, over creatures, resources and items ('cement' -> Cementing Paste)."""
+        if self._lookup is None:
+            names = sorted(self.all_creatures() | self.all_resources() | set(self.items))
+            aliases = {_norm(alias): name for name, item in self.items.items() for alias in item.get("aliases", [])}
+            self._lookup = names, aliases
+        return self._find(query, *self._lookup)
+
+    @staticmethod
+    def _find(query: str, names: list[str], aliases: dict[str, str]) -> tuple[str | None, list[str]]:
         by_norm = {_norm(n): n for n in names}
         q = _norm(query)
         if not q:
             return None, []
         if q in by_norm:
             return by_norm[q], []
+        if q in aliases:
+            return aliases[q], []
+        if q.endswith("s") and q[:-1] in by_norm:          # "metals", "rexes" no, but "black pearls" yes
+            return by_norm[q[:-1]], []
         if q.startswith("t") and q[1:] in by_norm and q[1:] == "rex":
             return by_norm["rex"], []
         starts = [n for n in names if _norm(n).startswith(q)]
@@ -144,6 +182,39 @@ class SpawnMaps:
             return None, hits[:8]
         close = get_close_matches(q, list(by_norm), n=5, cutoff=0.7)
         return None, [by_norm[c] for c in close]
+
+    def is_creature(self, name: str) -> bool:
+        return name in self.all_creatures()
+
+    # ---------------- resources ----------------
+
+    def has_resource_map(self, key: str) -> bool:
+        return "resources_version" in self.maps[key]
+
+    def resources_asa(self, key: str) -> bool:
+        return self.maps[key].get("resources_version") == "ASA"
+
+    def resources(self, key: str) -> dict[str, dict[str, list]]:
+        if key not in self._resources:
+            path = self.folder / f"{key}.resources.json"
+            self._resources[key] = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        return self._resources[key]
+
+    def all_resources(self) -> set[str]:
+        return set().union(*(self.resources(key) for key in self.maps))
+
+    def nodes(self, key: str, resource: str) -> Nodes | None:
+        points = self.resources(key).get(resource)
+        return Nodes(resource, key, points) if points else None
+
+    def item_creatures(self, name: str, key: str | None = None) -> list[str]:
+        """The creatures sources.json says give it; with a map, only the ones that spawn there."""
+        creatures = self.items.get(name, {}).get("creatures", [])
+        return [c for c in creatures if key is None or c in self.creatures(key)]
+
+    def maps_for(self, name: str) -> list[str]:
+        """Maps where a resource or item can be shown: it has nodes there, or a creature it comes from spawns there."""
+        return [key for key in self.maps if name in self.resources(key) or self.item_creatures(name, key)]
 
     def split_query(self, args: str) -> tuple[str, str | None]:
         """'woolly rhino the island' -> ('woolly rhino', 'island'): the longest map name at the end."""
@@ -195,7 +266,37 @@ class SpawnMaps:
 
     def render(self, spawns: Spawns) -> bytes:
         """The map with every spawn area coloured by rarity, and a legend underneath. JPEG bytes."""
-        info = self.maps[spawns.map_key]
+        # areas first, points on top; rare under common so the hot spots stay visible
+        shapes = [(a.where, RARITY_COLOURS[a.rarity])
+                  for a in sorted(spawns.areas, key=lambda a: (len(a.where) == 2, a.rarity))]
+        version = "" if self.is_asa(spawns.map_key) else "  (ASE data)"
+        return self._picture(spawns.map_key, [shapes], f"{spawns.creature} · {self.map_name(spawns.map_key)}{version}",
+                             list(zip(RARITY_COLOURS, RARITY_NAMES)))
+
+    def render_nodes(self, nodes: Nodes) -> bytes:
+        """The map with a dot per resource spot (a node or, in ASA data, a cluster of nodes)."""
+        shapes = [(where, colour) for kind, colour, _ in NODE_KINDS for where in nodes.points.get(kind, [])]
+        legend = [(colour, name) for kind, colour, name in NODE_KINDS if nodes.points.get(kind)]
+        version = "" if self.resources_asa(nodes.map_key) else "  (ASE data)"
+        return self._picture(nodes.map_key, [shapes], f"{nodes.resource} · {self.map_name(nodes.map_key)}{version}",
+                             legend, radius=4, point_alpha=210)
+
+    def render_layers(self, key: str, title: str, layers: list[Spawns]) -> bytes:
+        """Several creatures on one map, one colour each (where the creatures an item comes from spawn)."""
+        groups, legend = [], []
+        for spawns, colour in zip(layers, LAYER_COLOURS):
+            legend.append((colour, spawns.creature))
+            groups.append(sorted(((a.where, colour) for a in spawns.areas), key=lambda shape: len(shape[0]) == 2))
+        groups.reverse()        # each creature blends over the next: the first (the main source) on top
+        version = "" if self.is_asa(key) else "  (ASE data)"
+        return self._picture(key, groups, f"{title} · {self.map_name(key)}{version}", legend, area_alpha=90)
+
+    def _picture(self, key: str, groups: list[list[tuple[list[float], str]]], title: str,
+                 legend: list[tuple[str, str]], radius: int | None = None,
+                 area_alpha: int = 150, point_alpha: int = 170) -> bytes:
+        """Draw [lon, lat] points and [lon1, lat1, lon2, lat2] areas on the map, with a legend underneath. JPEG bytes.
+        Shapes in one group overwrite each other; the groups are blended over each other in order."""
+        info = self.maps[key]
         base = Image.open(self.folder / info["image"]).convert("RGBA")
         width, height = base.size
         (lat1, lon1), (lat2, lon2) = info["bounds"]
@@ -203,42 +304,56 @@ class SpawnMaps:
         def xy(lon: float, lat: float) -> tuple[float, float]:
             return (lon - lon1) / (lon2 - lon1) * width, (lat - lat1) / (lat2 - lat1) * height
 
-        overlay = Image.new("RGBA", base.size, (0, 0, 0, 0))
-        draw = ImageDraw.Draw(overlay)
-        radius = max(5, width // 120)
-        # areas first, points on top; rare under common so the hot spots stay visible
-        for area in sorted(spawns.areas, key=lambda a: (len(a.where) == 2, a.rarity)):
-            colour = RARITY_COLOURS[area.rarity]
-            if len(area.where) == 4:
-                (x1, y1), (x2, y2) = xy(area.where[0], area.where[1]), xy(area.where[2], area.where[3])
-                box = [min(x1, x2), min(y1, y2), max(x1, x2), max(y1, y2)]
-                draw.rectangle(box, fill=_rgba(colour, 150), outline=_rgba(colour, 230), width=2)
-            else:
-                x, y = xy(*area.where)
-                draw.ellipse([x - radius, y - radius, x + radius, y + radius],
-                             fill=_rgba(colour, 170), outline=(0, 0, 0, 220), width=1)
-        picture = Image.alpha_composite(base, overlay).convert("RGB")
+        radius = radius or max(5, width // 120)
+        picture = base
+        for shapes in groups:
+            overlay = Image.new("RGBA", base.size, (0, 0, 0, 0))
+            draw = ImageDraw.Draw(overlay)
+            for where, colour in shapes:
+                if len(where) == 4:
+                    (x1, y1), (x2, y2) = xy(where[0], where[1]), xy(where[2], where[3])
+                    box = [min(x1, x2), min(y1, y2), max(x1, x2), max(y1, y2)]
+                    draw.rectangle(box, fill=_rgba(colour, area_alpha), outline=_rgba(colour, 230), width=2)
+                else:
+                    x, y = xy(*where)
+                    draw.ellipse([x - radius, y - radius, x + radius, y + radius],
+                                 fill=_rgba(colour, point_alpha), outline=(0, 0, 0, 220), width=1)
+            picture = Image.alpha_composite(picture, overlay)
+        picture = picture.convert("RGB")
 
-        out = Image.new("RGB", (width, height + LEGEND_HEIGHT), (32, 34, 37))
+        rows = _legend_rows(legend, width)
+        out = Image.new("RGB", (width, height + 38 + 22 * len(rows) + 4), (32, 34, 37))
         out.paste(picture, (0, 0))
-        self._legend(ImageDraw.Draw(out), width, height, spawns)
+        _draw_legend(ImageDraw.Draw(out), width, height, title, rows)
         buffer = io.BytesIO()
         out.save(buffer, "JPEG", quality=88)
         return buffer.getvalue()
 
-    def _legend(self, draw: ImageDraw.ImageDraw, width: int, top: int, spawns: Spawns):
-        title_font, font = _font(20), _font(14)
-        version = "" if self.is_asa(spawns.map_key) else "  (ASE data)"
-        draw.text((10, top + 6), f"{spawns.creature} · {self.map_name(spawns.map_key)}{version}",
-                  font=title_font, fill=(255, 255, 255))
-        x, y = 10, top + 38
-        for colour, name in zip(RARITY_COLOURS, RARITY_NAMES):
+
+def _legend_rows(entries: list[tuple[str, str]], width: int) -> list[list[tuple[str, str, int]]]:
+    """Split the legend entries over rows that fit the picture: [[(colour, name, x), ...], ...]."""
+    font, measure = _font(14), ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    rows, x = [[]], 10
+    for colour, name in entries:
+        step = 19 + int(measure.textlength(name, font=font)) + 16
+        if rows[-1] and x + step > width:
+            rows.append([])
+            x = 10
+        rows[-1].append((colour, name, x))
+        x += step
+    return rows
+
+
+def _draw_legend(draw: ImageDraw.ImageDraw, width: int, top: int, title: str, rows: list):
+    title_font, font = _font(20), _font(14)
+    credit = "ark.wiki.gg"
+    draw.text((width - 10 - draw.textlength(credit, font=font), top + 10), credit, font=font, fill=(150, 150, 150))
+    draw.text((10, top + 6), title, font=title_font, fill=(255, 255, 255))
+    for i, row in enumerate(rows):
+        y = top + 38 + 22 * i
+        for colour, name, x in row:
             draw.rectangle([x, y, x + 14, y + 14], fill=colour)
             draw.text((x + 19, y - 1), name, font=font, fill=(220, 220, 220))
-            x += 19 + int(draw.textlength(name, font=font)) + 16
-        credit = "ark.wiki.gg"
-        draw.text((width - 10 - draw.textlength(credit, font=font), top + 10), credit, font=font,
-                  fill=(150, 150, 150))
 
 
 def _font(size: int) -> ImageFont.ImageFont:

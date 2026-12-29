@@ -1,6 +1,7 @@
 {
- "source": "https://ark.wiki.gg (Data:Spawn Map, Data:Maps/Creature Spawns), CC BY-NC-SA 4.0",
+ "source": "https://ark.wiki.gg (Data:Spawn Map, Data:Maps/Creature Spawns, Data:Maps/Resources), CC BY-NC-SA 4.0",
  "exported": "2026-12-23",
+ "resources_exported": "2026-12-29",
  "untameable": [
   "Aberrant Cnidaria",
   "Aberrant Meganeura",
@@ -90,7 +91,9 @@
    ],
    "spawn_page": "Data:Spawn Map/The Island/ASA",
    "map_page": "Data:Maps/Creature Spawns/The Island/ASA",
-   "picture": "The Island map ASA.jpg"
+   "picture": "The Island map ASA.jpg",
+   "resources_version": "ASA",
+   "resources_page": "Data:Maps/Resources/The Island/ASA"
   },
   "center": {
    "name": "The Center",
@@ -111,7 +114,9 @@
    ],
    "spawn_page": "Data:Spawn Map/The Center/ASA",
    "map_page": "Data:Maps/Creature Spawns/The Center/ASA",
-   "picture": "The Center map ASA.jpg"
+   "picture": "The Center map ASA.jpg",
+   "resources_version": "ASE",
+   "resources_page": "Data:Maps/Resources/The Center"
   },
   "scorched": {
    "name": "Scorched Earth",
@@ -134,7 +139,9 @@
    ],
    "spawn_page": "Data:Spawn Map/Scorched Earth/ASA",
    "map_page": "Data:Maps/Creature Spawns/Scorched Earth/ASA",
-   "picture": "Scorched Earth map ASA.jpg"
+   "picture": "Scorched Earth map ASA.jpg",
+   "resources_version": "ASA",
+   "resources_page": "Data:Maps/Resources/Scorched Earth/ASA"
   },
   "aberration": {
    "name": "Aberration",
@@ -157,7 +164,9 @@
    ],
    "spawn_page": "Data:Spawn Map/Aberration/ASA",
    "map_page": "Data:Maps/Creature Spawns/Aberration/ASA",
-   "picture": "Aberration map ASA.jpg"
+   "picture": "Aberration map ASA.jpg",
+   "resources_version": "ASE",
+   "resources_page": "Data:Maps/Resources/Aberration"
   },
   "extinction": {
    "name": "Extinction",
@@ -180,7 +189,9 @@
    ],
    "spawn_page": "Data:Spawn Map/Extinction/ASA",
    "map_page": "Data:Maps/Creature Spawns/Extinction/ASA",
-   "picture": "Extinction map ASA.jpg"
+   "picture": "Extinction map ASA.jpg",
+   "resources_version": "ASE",
+   "resources_page": "Data:Maps/Resources/Extinction"
   },
   "ragnarok": {
    "name": "Ragnarok",
@@ -202,7 +213,9 @@
    ],
    "spawn_page": "Data:Spawn Map/Ragnarok/ASA",
    "map_page": "Data:Maps/Creature Spawns/Ragnarok/ASA",
-   "picture": "Ragnarok map ASA.jpg"
+   "picture": "Ragnarok map ASA.jpg",
+   "resources_version": "ASE",
+   "resources_page": "Data:Maps/Resources/Ragnarok"
   },
   "valguero": {
    "name": "Valguero",
@@ -224,7 +237,9 @@
    ],
    "spawn_page": "Data:Spawn Map/Valguero/ASA",
    "map_page": "Data:Maps/Creature Spawns/Valguero/ASA",
-   "picture": "Valguero map ASA.jpg"
+   "picture": "Valguero map ASA.jpg",
+   "resources_version": "ASE",
+   "resources_page": "Data:Maps/Resources/Valguero"
   },
   "astraeos": {
    "name": "Astraeos",
@@ -268,7 +283,9 @@
    ],
    "spawn_page": "Data:Spawn Map/Lost Colony/ASA",
    "map_page": "Data:Maps/Creature Spawns/Lost Colony",
-   "picture": "Lost Colony Map ASA.jpg"
+   "picture": "Lost Colony Map ASA.jpg",
+   "resources_version": "ASA",
+   "resources_page": "Data:Maps/Resources/Lost Colony/ASA"
   },
   "genesis1": {
    "name": "Genesis: Part 1",
@@ -292,7 +309,9 @@
    ],
    "spawn_page": "Data:Spawn Map/Genesis: Part 1/ASA",
    "map_page": "Data:Maps/Creature Spawns/Genesis: Part 1/ASA",
-   "picture": "Genesis Part 1 Map ASA.jpg"
+   "picture": "Genesis Part 1 Map ASA.jpg",
+   "resources_version": "ASE",
+   "resources_page": "Data:Maps/Resources/Genesis: Part 1"
   },
   "genesis1ocean": {
    "name": "Genesis: Part 1 Ocean",
@@ -337,7 +356,9 @@
    ],
    "spawn_page": "Data:Spawn Map/Genesis: Part 2",
    "map_page": "Data:Maps/Creature Spawns/Genesis: Part 2",
-   "picture": "Genesis Part 2 Map.jpg"
+   "picture": "Genesis Part 2 Map.jpg",
+   "resources_version": "ASE",
+   "resources_page": "Data:Maps/Resources/Genesis: Part 2"
   },
   "crystalisles": {
    "name": "Crystal Isles",
@@ -359,7 +380,9 @@
    ],
    "spawn_page": "Data:Spawn Map/Crystal Isles",
    "map_page": "Data:Maps/Creature Spawns/Crystal Isles",
-   "picture": "Crystal Isles Map.jpg"
+   "picture": "Crystal Isles Map.jpg",
+   "resources_version": "ASE",
+   "resources_page": "Data:Maps/Resources/Crystal Isles"
   },
   "lostisland": {
    "name": "Lost Island",
@@ -380,7 +403,9 @@
    ],
    "spawn_page": "Data:Spawn Map/Lost Island",
    "map_page": "Data:Maps/Creature Spawns/Lost Island",
-   "picture": "Lost Island Map.jpg"
+   "picture": "Lost Island Map.jpg",
+   "resources_version": "ASE",
+   "resources_page": "Data:Maps/Resources/Lost Island"
   },
   "fjordur": {
    "name": "Fjordur",
@@ -402,7 +427,9 @@
    ],
    "spawn_page": "Data:Spawn Map/Fjordur",
    "map_page": "Data:Maps/Creature Spawns/Fjordur",
-   "picture": "Fjordur Map.jpg"
+   "picture": "Fjordur Map.jpg",
+   "resources_version": "ASE",
+   "resources_page": "Data:Maps/Resources/Fjordur"
   },
   "asgard": {
    "name": "Fjordur (Asgard)",
@@ -423,7 +450,9 @@
    ],
    "spawn_page": "Data:Spawn Map/Fjordur (Asgard)",
    "map_page": "Data:Maps/Creature Spawns/Fjordur (Asgard)",
-   "picture": "Fjordur Asgard Topographic Map.jpg"
+   "picture": "Fjordur Asgard Topographic Map.jpg",
+   "resources_version": "ASE",
+   "resources_page": "Data:Maps/Resources/Fjordur (Asgard)"
   },
   "jotunheim": {
    "name": "Fjordur (Jotunheim)",
@@ -444,7 +473,9 @@
    ],
    "spawn_page": "Data:Spawn Map/Fjordur (Jotunheim)",
    "map_page": "Data:Maps/Creature Spawns/Fjordur (Jotunheim)",
-   "picture": "Fjordur Jotunheim Topographic Map.jpg"
+   "picture": "Fjordur Jotunheim Topographic Map.jpg",
+   "resources_version": "ASE",
+   "resources_page": "Data:Maps/Resources/Fjordur (Jotunheim)"
   },
   "vanaheim": {
    "name": "Fjordur (Vanaheim)",
@@ -465,7 +496,9 @@
    ],
    "spawn_page": "Data:Spawn Map/Fjordur (Vanaheim)",
    "map_page": "Data:Maps/Creature Spawns/Fjordur (Vanaheim)",
-   "picture": "Fjordur Vanaheim Topographic Map.jpg"
+   "picture": "Fjordur Vanaheim Topographic Map.jpg",
+   "resources_version": "ASE",
+   "resources_page": "Data:Maps/Resources/Fjordur (Vanaheim)"
   }
  }
 }

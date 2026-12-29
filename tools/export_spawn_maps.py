@@ -8,13 +8,18 @@ one, and falls back to the ARK: Survival Evolved data (Data:Spawn Map/<map>) oth
 which. The data is mined from the game files by the wiki and is the same data the wiki's interactive
 spawn maps draw. The background picture comes from the wiki's map page (Data:Maps/Creature Spawns/<map>).
 
-    python tools/export_spawn_maps.py              # everything
+It also downloads the wiki's resource maps (Data:Maps/Resources/<map>, the ASA page when there is one): where
+the metal, crystal, oil, pearl ... nodes are, for !spawn metal island.
+
+    python tools/export_spawn_maps.py                    # everything
     python tools/export_spawn_maps.py island ragnarok
+    python tools/export_spawn_maps.py --resources        # only the resource maps (all maps, or the ones named)
 
 Run it again after a big ARK update or a new map. Writes:
     data/spawnmaps/maps.json      key -> name, aliases, version (ASA/ASE), image, bounds, source pages
     data/spawnmaps/<key>.json     the spawn containers (see spawnmaps.py for the format)
     data/spawnmaps/<key>.jpg      the map picture
+    data/spawnmaps/<key>.resources.json   resource name -> {"surface"|"rich"|"cave": [[lon, lat], ...]}
 """
 
 import io
@@ -146,10 +151,67 @@ def export(key: str, name: str, aliases: list[str]) -> dict:
             "spawn_page": spawn_page, "map_page": map_title, "picture": file_name}
 
 
-def main(only: list[str]):
+# Wiki group ids that aren't resources, and nicer names for some that are
+NOT_RESOURCES = re.compile(r"^(obelisk|marker-|.*-terminal$|.*teleporter$|cave-entrance$)")
+RESOURCE_NAMES = {"Congealed Gas Rock": "Congealed Gas", "Honey Rock": "Honey", "Honey Cave": "Honey",
+                  "Keratin Bones": "Keratin", "Mutagen Bulbs": "Mutagen", "Mushroom": "Mushrooms"}
+_group_names: dict[str, str] = {}
+
+
+def group_names() -> dict[str, str]:
+    if not _group_names:
+        groups = raw("Data:Maps/Standard group definitions").get("groups", {})
+        _group_names.update({gid: g.get("name", gid).strip() for gid, g in groups.items()})
+    return _group_names
+
+
+def point(marker) -> list[float]:
+    """A DataMaps marker -> [lon, lat]. Markers are {"lat", "lon"}, {"x", "y"} (x = lon) or [lat, lon]."""
+    if isinstance(marker, dict):
+        lat, lon = (marker["lat"], marker["lon"]) if "lat" in marker else (marker["y"], marker["x"])
+    else:
+        lat, lon = marker[0], marker[1]
+    return [round(float(lon), 2), round(float(lat), 2)]
+
+
+def export_resources(key: str, name: str) -> dict:
+    """The wiki's resource map for one map -> <key>.resources.json. Group keys look like "metal",
+    "metal-rich cave", "silk tier-3" or "obsidian rot4": the first word is the resource, "cave" means
+    inside a cave, "-rich" a rich deposit, and tier/rot (Scorched's richness, Gen 2's icon turn) are dropped."""
+    asa, plain = f"Data:Maps/Resources/{name}/ASA", f"Data:Maps/Resources/{name}"
+    found = existing([asa, plain])
+    title = asa if asa in found else plain
+    if title not in found:
+        raise ValueError("no resource map on the wiki")
+    page = raw(title)
+    names = group_names() | {gid: g["name"].strip() for gid, g in page.get("groups", {}).items() if g.get("name")}
+    resources: dict[str, dict[str, list]] = {}
+    for group_key, markers in page.get("markers", {}).items():
+        gid, *flags = group_key.split()
+        if NOT_RESOURCES.match(gid):
+            continue
+        label = names.get(gid) or gid.replace("-", " ").title()
+        kind = "cave" if "cave" in flags or gid.endswith("-cave") else "surface"
+        match = re.match(r"(.+?) \(Rich Deposit\)$", label)
+        if match:
+            label, kind = match.group(1), ("cave" if kind == "cave" else "rich")
+        label = RESOURCE_NAMES.get(label, label)
+        resources.setdefault(label, {}).setdefault(kind, []).extend(point(m) for m in markers)
+    if not resources:
+        raise ValueError("resource map has no markers")
+    (OUT / f"{key}.resources.json").write_text(
+        json.dumps(dict(sorted(resources.items())), separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    version = "ASA" if title == asa else "ASE"
+    total = sum(len(v) for kinds in resources.values() for v in kinds.values())
+    print(f"  {name}: resources {version}, {len(resources)} kinds, {total} spots")
+    return {"resources_version": version, "resources_page": title}
+
+
+def main(only: list[str], resources_only: bool = False):
     OUT.mkdir(parents=True, exist_ok=True)
     index_file = OUT / "maps.json"
-    old = json.loads(index_file.read_text(encoding="utf-8"))["maps"] if index_file.exists() else {}
+    old_index = json.loads(index_file.read_text(encoding="utf-8")) if index_file.exists() else {}
+    old = old_index.get("maps", {})
     maps = {}
     for key, name, aliases in MAPS:
         if only and key not in only:
@@ -157,15 +219,26 @@ def main(only: list[str]):
                 maps[key] = old[key]
             continue
         try:
-            maps[key] = export(key, name, aliases)
+            maps[key] = old[key] if resources_only else export(key, name, aliases)
         except Exception as error:      # one broken wiki page shouldn't stop the rest
             print(f"  {name}: skipped ({error})")
-            if key in old:
-                maps[key] = old[key]
+            if key not in old:
+                continue
+            maps[key] = old[key]
+        for field in ("resources_version", "resources_page"):
+            maps[key].pop(field, None)
+        try:
+            maps[key] |= export_resources(key, name)
+        except Exception as error:
+            print(f"  {name}: no resources ({error})")
+            (OUT / f"{key}.resources.json").unlink(missing_ok=True)
         time.sleep(0.5)                 # be gentle with the wiki
-    shared = raw("Data:Spawn Map/Shared")
-    index = {"source": f"{WIKI} (Data:Spawn Map, Data:Maps/Creature Spawns), CC BY-NC-SA 4.0",
-             "exported": date.today().isoformat(),
+    shared = {"GeneralUntamability": dict.fromkeys(old_index.get("untameable", []))} if resources_only \
+        else raw("Data:Spawn Map/Shared")
+    index = {"source": f"{WIKI} (Data:Spawn Map, Data:Maps/Creature Spawns, Data:Maps/Resources), CC BY-NC-SA 4.0",
+             "exported": old_index.get("exported", date.today().isoformat()) if resources_only
+             else date.today().isoformat(),
+             "resources_exported": date.today().isoformat(),
              "untameable": sorted(shared.get("GeneralUntamability", {})),
              "maps": maps}
     index_file.write_text(json.dumps(index, indent=1, ensure_ascii=False), encoding="utf-8")
@@ -173,4 +246,5 @@ def main(only: list[str]):
 
 
 if __name__ == "__main__":
-    main([arg.lower() for arg in sys.argv[1:]])
+    args = [arg.lower() for arg in sys.argv[1:]]
+    main([a for a in args if not a.startswith("--")], resources_only="--resources" in args)

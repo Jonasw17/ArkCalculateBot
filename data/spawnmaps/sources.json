@@ -1,0 +1,151 @@
+{
+ "_about": "Hand-written, from the item pages on ark.wiki.gg (CC BY-NC-SA 4.0). For !spawn <item>: other names people type, the creatures that give it (their spawn areas are drawn on maps without nodes for it) and short tips. An item with the same name as a resource in <map>.resources.json adds to it. Creature names must match the spawn data exactly (tests check).",
+ "items": {
+  "Cementing Paste": {
+   "aliases": ["cement", "paste", "cementingpaste", "achatina paste", "achatinapaste", "cp"],
+   "creatures": ["Castoroides", "Achatina"],
+   "tips": [
+    "**Beaver dams**: wild Castoroides build Giant Beaver Dams near where they spawn, full of paste (plus wood, silica pearls, rare flowers and mushrooms). The beavers attack when you open one.",
+    "**Achatina**: a tamed one set to wander makes 1 Achatina Paste a minute, up to 100 (works as cementing paste). Wild ones sometimes drop paste on the ground.",
+    "**Beelzebufo**: insects it eats (Meganeura, Titanomyrma) turn into cementing paste.",
+    "**Craft**: 4 Chitin, Keratin or Shell Fragment + 8 Stone in a Mortar and Pestle (or Chemistry Bench)."
+   ]
+  },
+  "Chitin": {
+   "aliases": ["shell fragment"],
+   "creatures": ["Trilobite", "Meganeura", "Titanomyrma Drone", "Pulmonoscorpius", "Araneo", "Karkinos"],
+   "tips": [
+    "Harvest the corpses of insects, spiders, scorpions and shelled creatures.",
+    "Best with a Megatherium, Direwolf, Sabertooth or Therizinosaurus, or a metal hatchet or pike.",
+    "Easy spots: Trilobites, Meganeura and Titanomyrma on beaches and in swamps; spiders and scorpions in caves; Karkinos on Valguero and Aberration."
+   ]
+  },
+  "Keratin": {
+   "aliases": [],
+   "creatures": [],
+   "tips": [
+    "Harvest corpses: most creatures and tools get some. Best with a Sabertooth, Direwolf or a metal hatchet.",
+    "On Aberration the surface and its entrances are good for keratin."
+   ]
+  },
+  "Organic Polymer": {
+   "aliases": ["organicpoly", "op"],
+   "creatures": ["Kairuku", "Hesperornis", "Karkinos", "Mantis"],
+   "tips": [
+    "Dropped by Kairuku, Hesperornis, Karkinos and Mantis; a Moschops with points in harvesting gets lots.",
+    "It spoils, and works as Polymer in recipes."
+   ]
+  },
+  "Polymer": {
+   "aliases": ["poly"],
+   "creatures": [],
+   "tips": [
+    "Crafted, not found: 2 Obsidian + 2 Cementing Paste in a Fabricator. Organic Polymer works in its place.",
+    "See `!spawn obsidian`, `!spawn cementing paste` and `!spawn organic polymer`."
+   ]
+  },
+  "Black Pearl": {
+   "aliases": ["black pearls", "blackpearls", "bp"],
+   "creatures": ["Eurypterid", "Tusoteuthis", "Alpha Mosasaur", "Alpha Tusoteuthis"],
+   "tips": [
+    "Kill Eurypterids (best from an Ichthyosaurus or Manta, they can't knock those out) and harvest them; a Beelzebufo gathers more.",
+    "An Alpha Mosasaur drops 100, an Alpha Tusoteuthis 75. Otters sometimes find them in fish corpses."
+   ]
+  },
+  "Silica Pearls": {
+   "aliases": ["silica", "pearls", "pearl", "silica pearl"],
+   "creatures": ["Trilobite", "Eurypterid", "Leech", "Coelacanth", "Castoroides"],
+   "tips": [
+    "Pick them from clams on the sea floor and in underwater caves (by hand, no tool).",
+    "Also from Trilobite, Eurypterid and Leech corpses, Coelacanth (with an Otter or Anglerfish) and beaver dams."
+   ]
+  },
+  "Rare Mushroom": {
+   "aliases": ["rare mushrooms", "mushroom", "raremushroom"],
+   "creatures": ["Castoroides"],
+   "tips": [
+    "Chop mangrove trees in the swamp, or loot Giant Beaver Dams (near where Castoroides spawn). Mining crystal sometimes gives some.",
+    "On Aberration a Roll Rat gathers lots from the hallucinogen mushrooms."
+   ]
+  },
+  "Rare Flower": {
+   "aliases": ["rare flowers", "flower", "rareflower"],
+   "creatures": ["Castoroides"],
+   "tips": [
+    "Harvest cattails, brambles and pitcher plants in swamps, red bushes near mountain tops and spiky shrubs in the snow. Beaver dams have them too.",
+    "Eating one makes wild creatures around you attack."
+   ]
+  },
+  "Oil": {
+   "aliases": [],
+   "creatures": ["Tusoteuthis", "Basilosaurus"],
+   "tips": [
+    "Mine the oil rocks (on the sea floor on most maps) with a pick, an Ankylosaurus or a Dunkleosteus.",
+    "A tamed Tusoteuthis or Basilosaurus slowly makes oil, and a Dung Beetle turns feces into oil and fertilizer."
+   ]
+  },
+  "Pelt": {
+   "aliases": ["fur", "pelts", "human hair"],
+   "creatures": ["Mammoth", "Megaloceros", "Ovis", "Castoroides"],
+   "tips": [
+    "From furry creatures: Mammoth, Direwolf, Woolly Rhino, Megaloceros, Ovis, Castoroides, Dire Bear, Megatherium, Equus, Otter, Yutyrannus...",
+    "Best with a Direwolf, Thylacoleo or Sabertooth, or a metal hatchet. Wool and Human Hair work in its place (not for the Lance)."
+   ]
+  },
+  "Wool": {
+   "aliases": [],
+   "creatures": ["Ovis"],
+   "tips": ["Shear an Ovis (sheep) with Scissors; it grows back. Works in place of Pelt but weighs twice as much."]
+  },
+  "Silk": {
+   "aliases": [],
+   "creatures": ["Lymantria"],
+   "tips": ["Kill and harvest Lymantria (moths), or pick the purple and white desert flowers with a sickle or by hand."]
+  },
+  "Honey": {
+   "aliases": [],
+   "creatures": ["Giant Queen Bee"],
+   "tips": ["Wild bee hives refill every 15 minutes; a Dire Bear takes 3× as much without angering the bees. A tamed Giant Bee makes a Bee Hive for you."]
+  },
+  "Fertilizer": {
+   "aliases": [],
+   "creatures": ["Dung Beetle"],
+   "tips": ["Compost Bin: 50 Thatch + 3 Feces makes one in about 50 minutes. A tamed Dung Beetle turns feces into fertilizer and oil."]
+  },
+  "Element Dust": {
+   "aliases": ["dust"],
+   "creatures": ["Enforcer", "Defense Unit"],
+   "tips": ["Kill and harvest Enforcers, Defense Units and Tek creatures, or smash Sanctuary lampposts, benches and tables (a Doedicurus is fast at that), or defend Element Nodes in the Wasteland."]
+  },
+  "Hide": {
+   "aliases": ["leather"],
+   "creatures": [],
+   "tips": ["From almost every creature's corpse. Best with a Sabertooth, Direwolf or a chainsaw/metal hatchet."]
+  },
+  "Wood": {
+   "aliases": ["log", "logs"],
+   "creatures": [],
+   "tips": ["Every tree, with a hatchet. Fastest with a Castoroides (beaver) or Mammoth, or a chainsaw."]
+  },
+  "Thatch": {
+   "aliases": [],
+   "creatures": [],
+   "tips": ["Punch trees and bushes by hand (a hatchet gives wood instead). A Castoroides or Mammoth gets lots at once."]
+  },
+  "Stone": {
+   "aliases": ["rock", "rocks"],
+   "creatures": [],
+   "tips": ["Every rock. A Doedicurus is the best stone gatherer."]
+  },
+  "Flint": {
+   "aliases": [],
+   "creatures": [],
+   "tips": ["Rocks, with a pick (a hatchet gives stone). An Ankylosaurus gets lots."]
+  },
+  "Fiber": {
+   "aliases": ["fibre"],
+   "creatures": [],
+   "tips": ["Bushes and plants, by hand or with a sickle. A Therizinosaurus is the best fiber gatherer."]
+  }
+ }
+}

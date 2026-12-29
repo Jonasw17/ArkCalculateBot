@@ -25,6 +25,8 @@ shows who is online, posts reminders in the game chat and runs a few admin comma
 | `!air damage ragnarok` | Flyers with the most damage. Words go in any order |
 | `!water fast damage` | Speed first, then damage (the first role weighs most). `amphibious` also works |
 | `!spawn rex island` | Where it spawns, coloured on the map picture from very rare (red) to very common (green), plus the areas you meet it most. No map: your profile's map, or buttons to pick one |
+| `!spawn metal ragnarok` | Where a resource is: every metal, crystal, oil, black pearl, gem, silk … node on the map (rich deposits and caves in their own colour) |
+| `!spawn cementing paste island` | For things without nodes (cementing paste, chitin, pelt, wool, honey …): where the creatures it comes from spawn, one colour each, plus tips (beaver dams, Achatina, the Mortar and Pestle recipe). `!spawn wood` just gives tips |
 | `!map ragnarok` | Shows the map and makes it the profile's default, so `!spawn rex`, `!tank land` and `!xp` are enough. `!map` shows it again, `!map off` clears it |
 | `!xp ragnarok` | Fast ways to level up on that map (Swamp Cave, Deathworms, Titanosaur …) plus tips for every map |
 | `!timer 2h30m Gen fuel` | A plain reminder (45m, 1d4h, 1:30 also work) |
@@ -113,6 +115,13 @@ Spawn maps (`!spawn`, `!map`) come from `data/spawnmaps/`, downloaded from [ark.
 has it: The Island, The Center, Scorched Earth, Aberration, Extinction, Ragnarok, Valguero, Astraeos, Lost Colony
 and Genesis: Part 1 (December 2026). Genesis: Part 2, Crystal Isles, Lost Island and Fjordur only have
 ARK: Survival Evolved data there, and `!spawn` says so. The colours and rarity formula are the wiki's.
+
+Resource nodes come from the wiki's resource maps (`Data:Maps/Resources/<map>`, the same exporter writes
+`<map>.resources.json`). Only The Island, Scorched Earth and Lost Colony have ASA resource maps; the others are
+ARK: Survival Evolved positions (`!spawn` says so), and Astraeos and Genesis: Part 1 Ocean have none. In ASA
+data a dot is a cluster of nodes. For items without nodes, `data/spawnmaps/sources.json` is written by hand from
+the item pages on the wiki: other names (`cement`, `paste`), the creatures it comes from and tips.
+
 On the Bot Hub page the picture isn't shown (the page only shows pictures from web links); the text is.
 
 Update the creature data and spawn maps after big ARK updates (the wiki adds ASA spawn data over time):
@@ -120,6 +129,7 @@ Update the creature data and spawn maps after big ARK updates (the wiki adds ASA
 ```bash
 python tools/export_dino_data.py
 python tools/export_spawn_maps.py        # or only some maps: python tools/export_spawn_maps.py genesis2 lostisland
+python tools/export_spawn_maps.py --resources   # only the resource maps
 ```
 
 ## Setup
